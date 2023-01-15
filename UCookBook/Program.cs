@@ -1,3 +1,5 @@
-﻿// See https://aka.ms/new-console-template for more information
+﻿using UCookBook.Dialog.Menus;
 
-Console.WriteLine("Hello, World!");
+Console.Title = "UcookBook";
+var mainMenu = new MainMenu();
+mainMenu.ExecuteOption();
