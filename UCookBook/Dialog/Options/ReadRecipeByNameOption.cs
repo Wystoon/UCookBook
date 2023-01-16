@@ -11,6 +11,6 @@ public class ReadRecipeByNameOption : IMenuOption
     {
         Console.WriteLine("Type in recipe's name:");
         return new ReadRecipeFallbackMessageStrategy(
-            RecipeStoreDbClient.ReadRecipeByName(Console.ReadLine())!);
+            RecipeStoreDbClient.ReadRecipeByName(Console.ReadLine()));
     }
 }

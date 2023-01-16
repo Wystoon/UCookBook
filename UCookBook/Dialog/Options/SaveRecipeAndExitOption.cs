@@ -11,14 +11,12 @@ public class SaveRecipeAndExitOption : IMenuOption
     private readonly RecipeBuilder _recipeBuilder;
     private readonly DisplayRecipeSummaryOption _displayRecipeSummaryOption;
     private readonly RecipeBuildingMenu _recipeBuildingMenu;
-    private readonly RecipeStoreRepository _recipeStoreRepository;
 
     public SaveRecipeAndExitOption(RecipeBuilder recipeBuilder, RecipeBuildingMenu recipeBuildingMenu)
     {
         _recipeBuilder = recipeBuilder;
         _displayRecipeSummaryOption = new DisplayRecipeSummaryOption(_recipeBuilder);
         _recipeBuildingMenu = recipeBuildingMenu;
-        _recipeStoreRepository = new RecipeStoreRepository();
     }
 
     public IStrategy ExecuteOption()
