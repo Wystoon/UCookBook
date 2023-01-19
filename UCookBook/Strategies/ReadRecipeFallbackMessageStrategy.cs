@@ -15,7 +15,7 @@ public class ReadRecipeFallbackMessageStrategy : IStrategy
     public void Execute()
     {
         Console.WriteLine($"\nRecipe name: \n\n{_recipe.Name}");
-        _recipe.DisplayRecipeContent(_recipe.Ingredients!);
-        _recipe.DisplayRecipeContent(_recipe.Spices!);
+        _recipe.DisplayRecipeContent(_recipe.Ingredients);
+        _recipe.DisplayRecipeContent(_recipe.Spices);
     }
 }

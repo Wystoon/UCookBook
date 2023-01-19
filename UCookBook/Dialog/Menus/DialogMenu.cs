@@ -43,11 +43,8 @@ public abstract class DialogMenu : IMenuOption
         Console.WriteLine($"{MessageProvider.GetMessageFromJson(GetMenuMessageKey())}");
         Console.WriteLine($"{MessageProvider.GetMessageFromJson("MenuLowerFrameMessage")}");
 
-        if (_errorMessageStrategy is not null)
-        {
-            _errorMessageStrategy?.Execute();
-            _errorMessageStrategy = null;
-        }
+        _errorMessageStrategy?.Execute();
+        _errorMessageStrategy = null;
     }
 
     protected abstract Dictionary<string, IMenuOption> GetMenuOptions();

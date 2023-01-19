@@ -20,6 +20,11 @@ public class ReadRecipeByIdOption : IMenuOption
         Console.WriteLine("Type in recipe's id:");
 
         var userInput = Console.ReadLine()?.ToLower();
+        
+        if (userInput is "x")
+        {
+            return new ExitMenuOption(_menu).ExecuteOption();
+        }
 
         if (int.TryParse(userInput, out var userInputParsed))
         {
@@ -27,6 +32,6 @@ public class ReadRecipeByIdOption : IMenuOption
                 RecipeStoreDbClient.ReadRecipeById(userInputParsed));
         }
 
-        return new InputNotBeingAnIntStrategy(userInput!, _menu);
+        return new InvalidInputStrategy();
     }
 }
