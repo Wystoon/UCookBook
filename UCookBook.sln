@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UCookBook", "UCookBook\UCookBook.csproj", "{CA1214E7-C998-4944-BC00-DAEE37ABEE92}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Api", "Api\Api.csproj", "{CA1214E7-C998-4944-BC00-DAEE37ABEE92}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Application", "Application\Application.csproj", "{BE6C40D3-C472-4F9A-B76D-747C7B7B65CC}"
 EndProject
