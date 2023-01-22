@@ -1,4 +1,4 @@
-using Application.Model;
+using Application.Models;
 using Dapper;
 using Microsoft.Data.Sqlite;
 
@@ -8,57 +8,6 @@ public static class RecipeStoreDbClient
 {
     private const string ConnectionString =
         "Data Source = /Users/wysocj01/RiderProjects/UCookBook/Application/recipe_store";
-
-    public static int SaveRecipe(Recipe recipe)
-    {
-        using var connection = new SqliteConnection(ConnectionString);
-        connection.Open();
-
-        var command = connection.CreateCommand();
-
-        command.CommandText =
-            "INSERT INTO recipes (recipe_name) Values ($recipe_name) RETURNING id";
-        command.Parameters.AddWithValue("$recipe_name", recipe.Name);
-        var recipeDbIndex = command.ExecuteScalar()?.ToString()!;
-
-        connection.Close();
-
-        return int.Parse(recipeDbIndex);
-    }
-
-    public static void SaveRecipeIngredients(int recipeDbIndex, Ingredient ingredient)
-    {
-        using var connection = new SqliteConnection(ConnectionString);
-        connection.Open();
-
-        var command = connection.CreateCommand();
-
-        command.CommandText =
-            "INSERT INTO ingredients (recipe_id, ingredientName, ingredientWeight) Values ($recipe_id, $name, $weight)";
-        command.Parameters.AddWithValue("$recipe_id", recipeDbIndex);
-        command.Parameters.AddWithValue("$name", ingredient.GetName());
-        command.Parameters.AddWithValue("$weight", ingredient.GetWeight());
-        command.ExecuteNonQuery();
-
-        connection.Close();
-    }
-
-    public static void SaveRecipeSpices(int recipeDbIndex, Spice spice)
-    {
-        using var connection = new SqliteConnection(ConnectionString);
-        connection.Open();
-
-        var command = connection.CreateCommand();
-
-        command.CommandText =
-            "INSERT INTO spices (recipe_id, spiceName, spiceWeight) Values ($recipe_id, $name, $weight)";
-        command.Parameters.AddWithValue("$recipe_id", recipeDbIndex);
-        command.Parameters.AddWithValue("$name", spice.GetName());
-        command.Parameters.AddWithValue("$weight", spice.GetWeight());
-        command.ExecuteNonQuery();
-
-        connection.Close();
-    }
 
     public static Recipe ReadRecipeById(int id)
     {

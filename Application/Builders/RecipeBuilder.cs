@@ -1,5 +1,5 @@
 using Application.Builders.Interfaces;
-using Application.Model;
+using Application.Models;
 
 namespace Application.Builders;
 
