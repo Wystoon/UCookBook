@@ -15,6 +15,6 @@ public class AddSpiceFallbackMessageStrategy : IStrategy
     public void Execute()
     {
         Console.WriteLine(
-            $"\nSpice added: {_recipeBuilder.GetSpices().Last().GetWeight()}g of {_recipeBuilder.GetSpices().Last().GetName()}\n\nWhat's next?");
+            $"\nSpice added: {_recipeBuilder.GetSpices().Last().GetNameAndWeightString()}\n\nWhat's next?");
     }
 }

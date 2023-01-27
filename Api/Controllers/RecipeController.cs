@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json;
 using Application.Models;
 using Application.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Api.Controllers;
@@ -21,20 +21,54 @@ public class RecipeController : ControllerBase
     [HttpPost]
     [Route("recipe")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [SwaggerOperation(Tags = new[] { "Recipe addition process" })]
-    public async Task<IActionResult> SaveRecipe([FromBody] [Required] string recipeJson)
+    public async Task<ActionResult> SaveRecipe([FromBody] [Required] Recipe recipe)
     {
-        var recipe = JsonSerializer.Deserialize<Recipe>(recipeJson);
-
         try
         {
-            await _recipeStoreRepository.SaveRecipeInRecipeStore(recipe);
+            await _recipeStoreRepository.SaveRecipe(recipe);
             return Ok();
         }
-        catch (Exception e)
+        catch (SqliteException e)
         {
-            return StatusCode(500, e.Message);
+            return StatusCode(500, $"Error: {e.Message} SQLite error code:{e.SqliteErrorCode}");
+        }
+    }
+
+    [HttpGet]
+    [Route("recipes/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [SwaggerOperation(Tags = new[] { "Recipe retrieving process" })]
+    public async Task<ActionResult<Recipe>> GetRecipeById([FromRoute] int id)
+    {
+        try
+        {
+            return Ok(await _recipeStoreRepository.GetRecipeById(id));
+        }
+        catch (SqliteException e)
+        {
+            return StatusCode(e.SqliteErrorCode is 12 ? 404 : 500, e.Message);
+        }
+    }
+
+    [HttpGet]
+    [Route("recipes/{name}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
+    [SwaggerOperation(Tags = new[] { "Recipe retrieving process" })]
+    public async Task<ActionResult<Recipe>> GetRecipeByName([FromRoute] string name)
+    {
+        try
+        {
+            return Ok(await _recipeStoreRepository.GetRecipeByName(name));
+        }
+        catch (SqliteException e)
+        {
+            return StatusCode(e.SqliteErrorCode is 12 ? 404 : 500, e.Message);
         }
     }
 }

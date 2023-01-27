@@ -1,4 +1,4 @@
-namespace Application.Infrastructure;
+namespace Application.Models.DTO;
 
 public class RecipeRow
 {

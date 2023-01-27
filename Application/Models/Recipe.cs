@@ -7,26 +7,26 @@ public class Recipe
     public Recipe()
     {
     }
-
-    public Recipe(string? name, List<Spice> spices, List<Ingredient> ingredients)
+    
+    public Recipe(string? name, List<Ingredient> ingredients, List<Spice> spices)
     {
         Name = name;
-        Spices = spices;
         Ingredients = ingredients;
+        Spices = spices;
     }
-    
+
     public void DisplayRecipeContent(IReadOnlyCollection<IRecipeContent> recipeContents)
     {
         Console.WriteLine(
             $"\n\n{recipeContents.First().GetType().Name}s:\n");
         foreach (var component in recipeContents)
         {
-            Console.WriteLine($"{component.GetWeight()}g of {component.GetName()}");
+            Console.WriteLine($"{component.GetNameAndWeightString()}");
         }
     }
 
     public int Id { get; set; }
     public string? Name { get; set; }
-    public List<Spice> Spices { get; set; } = new();
     public List<Ingredient> Ingredients { get; set; } = new();
+    public List<Spice> Spices { get; set; } = new();
 }

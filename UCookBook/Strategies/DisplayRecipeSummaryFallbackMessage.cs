@@ -16,7 +16,7 @@ public class DisplayRecipeSummaryFallbackMessage : IStrategy
     public void Execute()
     {
         Console.WriteLine($"\nRecipe name: \n\n{_recipeBuilder.GetName()}");
-        
+
         DisplayRecipeContent(_recipeBuilder.GetIngredients());
         DisplayRecipeContent(_recipeBuilder.GetSpices());
 
@@ -25,14 +25,12 @@ public class DisplayRecipeSummaryFallbackMessage : IStrategy
 
     private static void DisplayRecipeContent(IReadOnlyCollection<IRecipeContent> recipeContents)
     {
-        if (recipeContents.Any())
+        if (!recipeContents.Any()) return;
+        Console.WriteLine(
+            $"\n\n{recipeContents.First().GetType().Name}s:\n");
+        foreach (var component in recipeContents)
         {
-            Console.WriteLine(
-                $"\n\n{recipeContents.First().GetType().Name}s:\n");
-            foreach (var component in recipeContents)
-            {
-                Console.WriteLine($"{component.GetWeight()}g of {component.GetName()}");
-            }
+            Console.WriteLine($"{component.GetNameAndWeightString()}");
         }
     }
 }

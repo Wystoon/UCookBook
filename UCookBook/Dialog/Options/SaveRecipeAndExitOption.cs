@@ -1,7 +1,7 @@
 using Application.Builders;
-using Application.Repositories;
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Dialog.Menus;
+using UCookBook.HttpClient;
 using UCookBook.Strategies.Interfaces;
 
 namespace UCookBook.Dialog.Options;
@@ -11,14 +11,14 @@ public class SaveRecipeAndExitOption : IMenuOption
     private readonly RecipeBuilder _recipeBuilder;
     private readonly DisplayRecipeSummaryOption _displayRecipeSummaryOption;
     private readonly RecipeBuildingMenu _recipeBuildingMenu;
-    private readonly IRecipeStoreRepository _recipeStoreRepository;
+    private readonly RecipeStoreClient _recipeStoreClient;
 
     public SaveRecipeAndExitOption(RecipeBuilder recipeBuilder, RecipeBuildingMenu recipeBuildingMenu)
     {
         _recipeBuilder = recipeBuilder;
         _displayRecipeSummaryOption = new DisplayRecipeSummaryOption(_recipeBuilder);
         _recipeBuildingMenu = recipeBuildingMenu;
-        _recipeStoreRepository = new RecipeStoreRepository();
+        _recipeStoreClient = new RecipeStoreClient();
     }
 
     public IStrategy ExecuteOption()
@@ -34,8 +34,10 @@ public class SaveRecipeAndExitOption : IMenuOption
             {
                 case "y":
                     var recipe = _recipeBuilder.Build();
-                    _recipeStoreRepository.SaveRecipeInRecipeStore(recipe);
+                    _recipeStoreClient.SaveRecipeInRecipeStore(recipe).ConfigureAwait(true);
+
                     Console.WriteLine("\n--- Recipe added! ---");
+
                     _recipeBuildingMenu.Exit();
                     break;
                 case "n":
