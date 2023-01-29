@@ -4,11 +4,11 @@ using UCookBook.Strategies.Interfaces;
 
 namespace UCookBook.Strategies;
 
-public class DisplayRecipeSummaryFallbackMessage : IStrategy
+public class DisplayRecipeSummaryFallbackMessageStrategy : IStrategy
 {
     private readonly IRecipeBuilder _recipeBuilder;
 
-    public DisplayRecipeSummaryFallbackMessage(IRecipeBuilder recipeBuilder)
+    public DisplayRecipeSummaryFallbackMessageStrategy(IRecipeBuilder recipeBuilder)
     {
         _recipeBuilder = recipeBuilder;
     }

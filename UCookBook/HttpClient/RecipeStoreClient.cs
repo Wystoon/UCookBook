@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text;
 using System.Text.Json;
 using Application.Exceptions;
 using Application.Models;
@@ -22,8 +23,10 @@ public class RecipeStoreClient
 
     public async Task SaveRecipeInRecipeStore(Recipe recipe)
     {
-        var response = await _httpClient.PostAsJsonAsync(SaveRecipeEndpoint,
-            JsonSerializer.Serialize(recipe, JsonSerializerOptions));
+        var jsonContent = JsonSerializer.Serialize(recipe, JsonSerializerOptions);
+        var stringContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+        var response = await _httpClient.PostAsync(SaveRecipeEndpoint, stringContent);
 
         if (response.StatusCode == HttpStatusCode.BadRequest)
         {

@@ -16,6 +16,6 @@ public class DisplayRecipeSummaryOption : IMenuOption
 
     public IStrategy ExecuteOption()
     {
-        return new DisplayRecipeSummaryFallbackMessage(_recipeBuilder);
+        return new DisplayRecipeSummaryFallbackMessageStrategy(_recipeBuilder);
     }
 }

@@ -9,9 +9,9 @@ namespace Application.Repositories;
 
 public class RecipeStoreRepository : IRecipeStoreRepository
 {
-    private readonly DapperContext _context;
+    private readonly IDbContext _context;
 
-    public RecipeStoreRepository(DapperContext context)
+    public RecipeStoreRepository(IDbContext context)
     {
         _context = context;
     }

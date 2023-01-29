@@ -4,11 +4,11 @@ using Microsoft.Extensions.Configuration;
 
 namespace Application.Models.Context;
 
-public class DapperContext
+public class DbContext : IDbContext
 {
     private readonly string _connectionString;
 
-    public DapperContext(IConfiguration configuration)
+    public DbContext(IConfiguration configuration)
     {
         _connectionString = configuration.GetConnectionString("SqliteConnection")!;
     }

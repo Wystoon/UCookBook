@@ -5,7 +5,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddSingleton<DapperContext>();
+builder.Services.AddSingleton<IDbContext, DbContext>();
 builder.Services.AddScoped<IRecipeStoreRepository, RecipeStoreRepository>();
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
