@@ -1,22 +1,21 @@
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Strategies;
-using UCookBook.Strategies.Interfaces;
 
 namespace UCookBook.Dialog.Menus;
 
 public abstract class DialogMenu : IMenuOption
 {
-    private IStrategy? _fallbackMessageStrategy;
+    private Task<IStrategy>? _fallbackMessageStrategy;
     private IStrategy? _errorMessageStrategy;
     private bool _exitRequested;
 
-    public virtual IStrategy? ExecuteOption()
+    public virtual Task<IStrategy>? ExecuteOption()
     {
         do
         {
             Console.Clear();
             DisplayMenuOptions();
-            _fallbackMessageStrategy?.Execute();
+            _fallbackMessageStrategy?.Result.Execute();
             SelectMenuOption();
         } while (!_exitRequested);
 

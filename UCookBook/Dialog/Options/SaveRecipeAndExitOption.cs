@@ -3,7 +3,6 @@ using UCookBook.Dialog.Interfaces;
 using UCookBook.Dialog.Menus;
 using UCookBook.HttpClient;
 using UCookBook.Strategies;
-using UCookBook.Strategies.Interfaces;
 
 namespace UCookBook.Dialog.Options;
 
@@ -22,7 +21,7 @@ public class SaveRecipeAndExitOption : IMenuOption
         _recipeStoreClient = new RecipeStoreClient();
     }
 
-    public IStrategy ExecuteOption()
+    public async Task<IStrategy> ExecuteOption()
     {
         while (true)
         {
@@ -35,12 +34,10 @@ public class SaveRecipeAndExitOption : IMenuOption
             {
                 case "y":
                     var recipe = _recipeBuilder.Build();
-                    _recipeStoreClient.SaveRecipeInRecipeStore(recipe).ConfigureAwait(true);
-
-                    Console.WriteLine("\n--- Recipe added! ---"); // not displaying
-
                     _recipeBuildingMenu.Exit();
-                    break;
+                    await _recipeStoreClient.SaveRecipeInRecipeStore(recipe);
+
+                    return await Task.FromResult<IStrategy>(new RecipeAddedFallbackMessageStrategy());
                 case "n":
                     Console.WriteLine("\nContinue then, please!"); // not working correctly
                     continue;
@@ -48,10 +45,6 @@ public class SaveRecipeAndExitOption : IMenuOption
                     Console.WriteLine("\nPlease, answer \"y\" or \"n\".");
                     continue;
             }
-
-            break;
         }
-
-        return null!;
     }
 }

@@ -1,7 +1,6 @@
 using Application.Builders.Interfaces;
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Strategies;
-using UCookBook.Strategies.Interfaces;
 
 namespace UCookBook.Dialog.Options;
 
@@ -14,13 +13,13 @@ public class AddRecipeSpiceOption : IMenuOption
         _recipeBuilder = recipeBuilder;
     }
 
-    public IStrategy ExecuteOption()
+    public Task<IStrategy> ExecuteOption()
     {
         Console.WriteLine("Name your spice:");
         var spiceName = Console.ReadLine();
         Console.WriteLine($"How much {spiceName} (in grams):");
         var spiceWeight = int.Parse(Console.ReadLine() ?? string.Empty);
         _recipeBuilder.AddSpice(spiceName, spiceWeight);
-        return new AddSpiceFallbackMessageStrategy(_recipeBuilder);
+        return Task.FromResult<IStrategy>(new AddSpiceFallbackMessageStrategy(_recipeBuilder));
     }
 }

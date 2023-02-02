@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using Application.Exceptions;
 using Application.Models;
 using Application.Repositories;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Data.Sqlite;
 using Swashbuckle.AspNetCore.Annotations;
 
 namespace Api.Controllers;
@@ -30,9 +30,9 @@ public class RecipeController : ControllerBase
             await _recipeStoreRepository.SaveRecipe(recipe);
             return Ok();
         }
-        catch (SqliteException e)
+        catch (RecipeStoreRepositoryException e)
         {
-            return StatusCode(500, $"Error: {e.Message} SQLite error code:{e.SqliteErrorCode}");
+            return StatusCode(500, $"Error: {e.Message}");
         }
     }
 
@@ -48,9 +48,9 @@ public class RecipeController : ControllerBase
         {
             return Ok(await _recipeStoreRepository.GetRecipeById(id));
         }
-        catch (SqliteException e)
+        catch (RecipeNotFoundException e)
         {
-            return StatusCode(e.SqliteErrorCode is 12 ? 404 : 500, e.Message);
+            return NotFound(e.Message);
         }
     }
 
@@ -66,9 +66,9 @@ public class RecipeController : ControllerBase
         {
             return Ok(await _recipeStoreRepository.GetRecipeByName(name));
         }
-        catch (SqliteException e)
+        catch (RecipeNotFoundException e)
         {
-            return StatusCode(e.SqliteErrorCode is 12 ? 404 : 500, e.Message);
+            return NotFound(e.Message);
         }
     }
 }

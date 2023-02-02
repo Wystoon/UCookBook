@@ -1,6 +1,6 @@
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Dialog.Menus;
-using UCookBook.Strategies.Interfaces;
+using UCookBook.Strategies;
 
 namespace UCookBook.Dialog.Options;
 
@@ -13,7 +13,7 @@ public class ExitMenuOption : IMenuOption
         _menu = menu;
     }
 
-    public IStrategy ExecuteOption()
+    public Task<IStrategy> ExecuteOption()
     {
         _menu.Exit();
         return null!;

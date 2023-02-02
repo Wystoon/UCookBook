@@ -2,7 +2,6 @@ using UCookBook.Dialog.Interfaces;
 using UCookBook.Dialog.Menus;
 using UCookBook.HttpClient;
 using UCookBook.Strategies;
-using UCookBook.Strategies.Interfaces;
 
 namespace UCookBook.Dialog.Options;
 
@@ -17,7 +16,7 @@ public class ReadRecipeByIdOption : IMenuOption
         _recipeStoreClient = new RecipeStoreClient();
     }
 
-    public IStrategy ExecuteOption()
+    public async Task<IStrategy> ExecuteOption()
     {
         Console.WriteLine("Type in recipe's id:");
 
@@ -25,7 +24,7 @@ public class ReadRecipeByIdOption : IMenuOption
 
         if (userInput is "x")
         {
-            return new ExitMenuOption(_menu).ExecuteOption();
+            return await new ExitMenuOption(_menu).ExecuteOption();
         }
 
         if (!int.TryParse(userInput, out var userInputParsed)) return new InvalidInputStrategy();

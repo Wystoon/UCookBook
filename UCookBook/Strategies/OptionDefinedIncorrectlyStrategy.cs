@@ -1,5 +1,3 @@
-using UCookBook.Strategies.Interfaces;
-
 namespace UCookBook.Strategies;
 
 public class OptionDefinedIncorrectlyStrategy : IStrategy

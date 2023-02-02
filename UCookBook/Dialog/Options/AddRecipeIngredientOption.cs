@@ -1,7 +1,6 @@
 using Application.Builders.Interfaces;
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Strategies;
-using UCookBook.Strategies.Interfaces;
 
 namespace UCookBook.Dialog.Options;
 
@@ -14,13 +13,13 @@ public class AddRecipeIngredientOption : IMenuOption
         _recipeBuilder = recipeBuilder;
     }
 
-    public IStrategy ExecuteOption()
+    public Task<IStrategy> ExecuteOption()
     {
         Console.WriteLine("Name your ingredient:");
         var ingredientName = Console.ReadLine();
         Console.WriteLine($"How much {ingredientName} (in grams):");
         var ingredientWeight = int.Parse(Console.ReadLine() ?? string.Empty);
         _recipeBuilder.AddIngredient(ingredientName, ingredientWeight);
-        return new AddIngredientFallbackMessageStrategy(_recipeBuilder);
+        return Task.FromResult<IStrategy>(new AddIngredientFallbackMessageStrategy(_recipeBuilder));
     }
 }

@@ -1,3 +1,5 @@
+using System.Net;
+
 namespace Application.Exceptions;
 
 public class RecipeNotFoundException : Exception

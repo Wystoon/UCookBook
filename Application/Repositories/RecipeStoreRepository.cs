@@ -1,3 +1,4 @@
+using Application.Exceptions;
 using Application.Models;
 using Application.Models.Context;
 using Application.Models.DTO;
@@ -55,8 +56,7 @@ public class RecipeStoreRepository : IRecipeStoreRepository
         }
         catch (SqliteException e)
         {
-            Console.WriteLine($"SQLite error: {e.Message}");
-            throw;
+            throw new RecipeStoreRepositoryException($"Error: {e.Message} SQLite error code:{e.SqliteErrorCode}");
         }
     }
 
@@ -103,8 +103,11 @@ public class RecipeStoreRepository : IRecipeStoreRepository
         }
         catch (SqliteException e)
         {
-            Console.WriteLine($"SQLite error: {e.Message}");
-            throw;
+            if (e.SqliteErrorCode is 12)
+            {
+                throw new RecipeNotFoundException(e.Message);
+            }
+            return null!;
         }
     }
 
@@ -155,8 +158,11 @@ public class RecipeStoreRepository : IRecipeStoreRepository
         }
         catch (SqliteException e)
         {
-            Console.WriteLine($"SQLite error: {e.Message}");
-            throw;
+            if (e.SqliteErrorCode is 12)
+            {
+                throw new RecipeNotFoundException(e.Message);
+            }
+            return null!;
         }
     }
 
