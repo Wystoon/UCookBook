@@ -1,5 +1,4 @@
-using UCookBook.Builders.Interfaces;
-using UCookBook.Strategies.Interfaces;
+using Application.Builders.Interfaces;
 
 namespace UCookBook.Strategies;
 
@@ -10,7 +9,7 @@ public class AddIngredientFallbackMessageStrategy : IStrategy
     public void Execute()
     {
         Console.WriteLine(
-            $"\nIngredient added: {_recipeBuilder.GetIngredients().Last().GetWeight()}g of {_recipeBuilder.GetIngredients().Last().GetName()}\n\nWhat's next?");
+            $"\nIngredient added: {_recipeBuilder.GetIngredients().Last().GetNameAndWeightString()}\n\nWhat's next?");
     }
 
     public AddIngredientFallbackMessageStrategy(IRecipeBuilder recipeBuilder)

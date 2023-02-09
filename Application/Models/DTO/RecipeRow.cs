@@ -1,6 +1,4 @@
-using UCookBook.Model;
-
-namespace UCookBook.Infrastructure;
+namespace Application.Models.DTO;
 
 public class RecipeRow
 {

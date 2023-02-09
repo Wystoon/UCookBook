@@ -1,35 +1,41 @@
 using UCookBook.Dialog.Interfaces;
-using UCookBook.Strategies.Interfaces;
+using UCookBook.Strategies;
 
 namespace UCookBook.Dialog.Menus;
 
 public abstract class DialogMenu : IMenuOption
 {
     private IStrategy? _fallbackMessageStrategy;
+    private IStrategy? _errorMessageStrategy;
     private bool _exitRequested;
 
-    public virtual IStrategy? ExecuteOption()
+    public virtual async Task<IStrategy?> ExecuteOption()
     {
         do
         {
             Console.Clear();
             DisplayMenuOptions();
+
             _fallbackMessageStrategy?.Execute();
-            SelectMenuOption();
+
+            await SelectMenuOption();
         } while (!_exitRequested);
 
-        return null;
+        return _fallbackMessageStrategy;
     }
 
-    private void SelectMenuOption()
+    private async Task SelectMenuOption()
     {
         var menuOptions = GetMenuOptions();
-        if (!menuOptions.TryGetValue(Console.ReadLine()!.ToLower(), out var menuOption))
+        var userInput = Console.ReadLine()!.ToLower();
+
+        if (!menuOptions.TryGetValue(userInput, out var menuOption))
         {
-            throw new NotImplementedException("Action does not exists");
+            _errorMessageStrategy = new OptionDefinedIncorrectlyStrategy();
+            return;
         }
 
-        _fallbackMessageStrategy = menuOption.ExecuteOption();
+        _fallbackMessageStrategy = await menuOption.ExecuteOption();
     }
 
     private void DisplayMenuOptions()
@@ -37,6 +43,9 @@ public abstract class DialogMenu : IMenuOption
         Console.WriteLine($"{MessageProvider.GetMessageFromJson("MenuUpperFrameMessage")}");
         Console.WriteLine($"{MessageProvider.GetMessageFromJson(GetMenuMessageKey())}");
         Console.WriteLine($"{MessageProvider.GetMessageFromJson("MenuLowerFrameMessage")}");
+
+        _errorMessageStrategy?.Execute();
+        _errorMessageStrategy = null;
     }
 
     protected abstract Dictionary<string, IMenuOption> GetMenuOptions();

@@ -1,7 +1,8 @@
-using UCookBook.Builders.Interfaces;
-using UCookBook.Model;
+using Application.Builders.Interfaces;
+using Application.Models;
+using Application.Models.Interfaces;
 
-namespace UCookBook.Builders;
+namespace Application.Builders;
 
 public class RecipeBuilder : IRecipeBuilder
 {
@@ -12,12 +13,8 @@ public class RecipeBuilder : IRecipeBuilder
 
     public Recipe Build()
     {
-        var recipe = new Recipe
-        {
-            Name = _name,
-            Ingredients = _ingredients,
-            Spices = _spices
-        };
+        var recipe = new Recipe(_name, _ingredients, _spices);
+        
         _recipe = recipe;
         Reset();
         return _recipe;
@@ -37,12 +34,12 @@ public class RecipeBuilder : IRecipeBuilder
 
     public void AddIngredient(string? name, int weight)
     {
-        _ingredients.Add(new Ingredient(name, weight));
+        _ingredients.Add(new Ingredient{ Name = name, Weight = weight});
     }
 
-    public void AddSpice(string? name, int amount)
+    public void AddSpice(string? name, int weight)
     {
-        _spices.Add(new Spice(name, amount));
+        _spices.Add(new Spice { Name = name, Weight = weight});
     }
 
     public string GetName()
@@ -50,13 +47,7 @@ public class RecipeBuilder : IRecipeBuilder
         return _name ?? "no-name-yet";
     }
 
-    public IReadOnlyCollection<Ingredient> GetIngredients()
-    {
-        return _ingredients;
-    }
+    public IReadOnlyCollection<IRecipeContent> GetIngredients() => _ingredients;
 
-    public IReadOnlyCollection<Spice> GetSpices()
-    {
-        return _spices;
-    }
+    public IReadOnlyCollection<IRecipeContent> GetSpices() => _spices;
 }

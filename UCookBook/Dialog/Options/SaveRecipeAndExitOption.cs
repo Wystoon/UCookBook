@@ -1,54 +1,59 @@
-using UCookBook.Builders;
+using Application.Builders;
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Dialog.Menus;
-using UCookBook.Repositories;
-using UCookBook.Strategies.Interfaces;
+using UCookBook.HttpClient;
+using UCookBook.Strategies;
 
 namespace UCookBook.Dialog.Options;
 
 public class SaveRecipeAndExitOption : IMenuOption
 {
     private readonly RecipeBuilder _recipeBuilder;
-    private readonly DisplayRecipeSummaryOption _displayRecipeSummaryOption;
+    private readonly DisplayRecipeSummaryFallbackMessageStrategy _displayRecipeSummaryFallbackMessageStrategy;
     private readonly RecipeBuildingMenu _recipeBuildingMenu;
-    private readonly RecipeStoreRepository _recipeStoreRepository;
+    private readonly RecipeStoreClient _recipeStoreClient;
 
     public SaveRecipeAndExitOption(RecipeBuilder recipeBuilder, RecipeBuildingMenu recipeBuildingMenu)
     {
         _recipeBuilder = recipeBuilder;
-        _displayRecipeSummaryOption = new DisplayRecipeSummaryOption(_recipeBuilder);
+        _displayRecipeSummaryFallbackMessageStrategy = new DisplayRecipeSummaryFallbackMessageStrategy(_recipeBuilder);
         _recipeBuildingMenu = recipeBuildingMenu;
-        _recipeStoreRepository = new RecipeStoreRepository();
+        _recipeStoreClient = new RecipeStoreClient();
     }
 
-    public IStrategy ExecuteOption()
+    public async Task<IStrategy?> ExecuteOption()
     {
+        var isWrongInputValue = false;
+
         while (true)
         {
             Console.Clear();
             Console.WriteLine("\n\n--- Recipe summary: ---");
-            _displayRecipeSummaryOption.ExecuteOption();
+            _displayRecipeSummaryFallbackMessageStrategy.Execute();
             Console.WriteLine("\n\n--- Are you sure the recipe is complete? (y/n) ---");
+
+            if (isWrongInputValue)
+            {
+                Console.WriteLine("\nPlease, answer \"y\" or \"n\".");
+            }
+
             var recipeCompletenessAnswer = Console.ReadLine()?.ToLower();
             switch (recipeCompletenessAnswer)
             {
                 case "y":
                     var recipe = _recipeBuilder.Build();
-                    RecipeStoreRepository.SaveRecipeInRecipeStore(recipe);
-                    Console.WriteLine("\n--- Recipe added! ---");
+
+                    await _recipeStoreClient.SaveRecipeInRecipeStore(recipe);
+
                     _recipeBuildingMenu.Exit();
-                    break;
+
+                    return await Task.FromResult<IStrategy?>(new RecipeAddedFallbackMessageStrategy());
                 case "n":
-                    Console.WriteLine("\nContinue then, please!");
-                    continue;
+                    return await Task.FromResult<IStrategy?>(new ContinueRecipeAdditionFallbackMessageStrategy());
                 default:
-                    Console.WriteLine("\nPlease, answer \"y\" or \"n\".");
+                    isWrongInputValue = true;
                     continue;
             }
-
-            break;
         }
-
-        return null!;
     }
 }

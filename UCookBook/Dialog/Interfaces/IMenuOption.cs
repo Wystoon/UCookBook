@@ -1,8 +1,8 @@
-using UCookBook.Strategies.Interfaces;
+using UCookBook.Strategies;
 
 namespace UCookBook.Dialog.Interfaces;
 
 public interface IMenuOption
 {
-    public IStrategy? ExecuteOption();
+    public Task<IStrategy?> ExecuteOption();
 }

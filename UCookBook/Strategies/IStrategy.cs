@@ -1,4 +1,4 @@
-namespace UCookBook.Strategies.Interfaces;
+namespace UCookBook.Strategies;
 
 public interface IStrategy
 {

@@ -16,8 +16,8 @@ public class RecipeReadingMenu : DialogMenu
     {
         return new Dictionary<string, IMenuOption>
         {
-            { "1", new ReadRecipeByIdOption() },
-            { "2", new ReadRecipeByNameOption() },
+            { "1", new ReadRecipeByIdOption(this) },
+            { "2", new ReadRecipeByNameOption(this) },
             { "x", new ExitMenuOption(this) }
         };
     }

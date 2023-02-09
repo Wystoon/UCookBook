@@ -1,7 +1,6 @@
-using UCookBook.Builders;
+using Application.Builders;
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Strategies;
-using UCookBook.Strategies.Interfaces;
 
 namespace UCookBook.Dialog.Options;
 
@@ -14,8 +13,8 @@ public class DisplayRecipeSummaryOption : IMenuOption
         _recipeBuilder = recipeBuilder;
     }
 
-    public IStrategy ExecuteOption()
+    public Task<IStrategy?> ExecuteOption()
     {
-        return new DisplayRecipeSummaryFallbackMessage(_recipeBuilder);
+        return Task.FromResult<IStrategy?>(new DisplayRecipeSummaryFallbackMessageStrategy(_recipeBuilder));
     }
 }

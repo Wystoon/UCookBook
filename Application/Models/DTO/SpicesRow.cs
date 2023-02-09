@@ -1,6 +1,6 @@
-namespace UCookBook.Infrastructure;
+namespace Application.Models.DTO;
 
-public class IngredientsRow
+public class SpicesRow
 {
     public string? Name { get; set; }
     public int Weight { get; set; }

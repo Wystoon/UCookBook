@@ -1,16 +1,34 @@
 using UCookBook.Dialog.Interfaces;
-using UCookBook.Infrastructure;
+using UCookBook.Dialog.Menus;
+using UCookBook.HttpClient;
 using UCookBook.Strategies;
-using UCookBook.Strategies.Interfaces;
 
 namespace UCookBook.Dialog.Options;
 
 public class ReadRecipeByNameOption : IMenuOption
 {
-    public IStrategy ExecuteOption()
+    private readonly DialogMenu _menu;
+    private readonly RecipeStoreClient _recipeStoreClient;
+
+    public ReadRecipeByNameOption(DialogMenu menu)
+    {
+        _menu = menu;
+        _recipeStoreClient = new RecipeStoreClient();
+    }
+
+    public async Task<IStrategy?> ExecuteOption()
     {
         Console.WriteLine("Type in recipe's name:");
+        var userInput = Console.ReadLine();
+
+        if (userInput?.ToLower() is "x")
+        {
+            return await new ExitMenuOption(_menu).ExecuteOption();
+        }
+
+        if (userInput is null) return new InvalidInputStrategy();
+
         return new ReadRecipeFallbackMessageStrategy(
-            RecipeStoreDbClient.ReadRecipeByName(Console.ReadLine())!);
+            _recipeStoreClient.GetRecipeFromRecipeStoreByName(userInput).Result);
     }
 }
