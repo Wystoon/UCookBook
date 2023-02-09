@@ -13,8 +13,8 @@ public class DisplayRecipeSummaryOption : IMenuOption
         _recipeBuilder = recipeBuilder;
     }
 
-    public Task<IStrategy> ExecuteOption()
+    public Task<IStrategy?> ExecuteOption()
     {
-        return Task.FromResult<IStrategy>(new DisplayRecipeSummaryFallbackMessageStrategy(_recipeBuilder));
+        return Task.FromResult<IStrategy?>(new DisplayRecipeSummaryFallbackMessageStrategy(_recipeBuilder));
     }
 }

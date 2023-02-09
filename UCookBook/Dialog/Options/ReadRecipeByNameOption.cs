@@ -16,7 +16,7 @@ public class ReadRecipeByNameOption : IMenuOption
         _recipeStoreClient = new RecipeStoreClient();
     }
 
-    public async Task<IStrategy> ExecuteOption()
+    public async Task<IStrategy?> ExecuteOption()
     {
         Console.WriteLine("Type in recipe's name:");
         var userInput = Console.ReadLine();

@@ -5,35 +5,37 @@ namespace UCookBook.Dialog.Menus;
 
 public abstract class DialogMenu : IMenuOption
 {
-    private Task<IStrategy>? _fallbackMessageStrategy;
+    private IStrategy? _fallbackMessageStrategy;
     private IStrategy? _errorMessageStrategy;
     private bool _exitRequested;
 
-    public virtual Task<IStrategy>? ExecuteOption()
+    public virtual async Task<IStrategy?> ExecuteOption()
     {
         do
         {
             Console.Clear();
             DisplayMenuOptions();
-            _fallbackMessageStrategy?.Result.Execute();
-            SelectMenuOption();
+
+            _fallbackMessageStrategy?.Execute();
+
+            await SelectMenuOption();
         } while (!_exitRequested);
 
-        return null;
+        return _fallbackMessageStrategy;
     }
 
-    private void SelectMenuOption()
+    private async Task SelectMenuOption()
     {
         var menuOptions = GetMenuOptions();
         var userInput = Console.ReadLine()!.ToLower();
-        
+
         if (!menuOptions.TryGetValue(userInput, out var menuOption))
         {
             _errorMessageStrategy = new OptionDefinedIncorrectlyStrategy();
-            ExecuteOption();
+            return;
         }
 
-        _fallbackMessageStrategy = menuOption?.ExecuteOption();
+        _fallbackMessageStrategy = await menuOption.ExecuteOption();
     }
 
     private void DisplayMenuOptions()

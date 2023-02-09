@@ -13,13 +13,13 @@ public class AddRecipeIngredientOption : IMenuOption
         _recipeBuilder = recipeBuilder;
     }
 
-    public Task<IStrategy> ExecuteOption()
+    public Task<IStrategy?> ExecuteOption()
     {
         Console.WriteLine("Name your ingredient:");
         var ingredientName = Console.ReadLine();
         Console.WriteLine($"How much {ingredientName} (in grams):");
         var ingredientWeight = int.Parse(Console.ReadLine() ?? string.Empty);
         _recipeBuilder.AddIngredient(ingredientName, ingredientWeight);
-        return Task.FromResult<IStrategy>(new AddIngredientFallbackMessageStrategy(_recipeBuilder));
+        return Task.FromResult<IStrategy?>(new AddIngredientFallbackMessageStrategy(_recipeBuilder));
     }
 }

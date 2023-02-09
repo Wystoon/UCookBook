@@ -13,9 +13,9 @@ public class ExitMenuOption : IMenuOption
         _menu = menu;
     }
 
-    public Task<IStrategy> ExecuteOption()
+    public Task<IStrategy?> ExecuteOption()
     {
         _menu.Exit();
-        return null!;
+        return Task.FromResult<IStrategy?>(null);
     }
 }

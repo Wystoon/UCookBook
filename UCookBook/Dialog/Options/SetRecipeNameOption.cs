@@ -13,11 +13,11 @@ public class SetRecipeNameOption : IMenuOption
         _recipeBuilder = recipeBuilder;
     }
 
-    public Task<IStrategy> ExecuteOption()
+    public Task<IStrategy?> ExecuteOption()
     {
         Console.WriteLine("Name your recipe:");
         var recipeName = Console.ReadLine();
         _recipeBuilder.SetName(recipeName);
-        return Task.FromResult<IStrategy>(new SetRecipeNameFallbackMessageStrategy(_recipeBuilder));
+        return Task.FromResult<IStrategy?>(new SetRecipeNameFallbackMessageStrategy(_recipeBuilder));
     }
 }

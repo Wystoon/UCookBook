@@ -21,28 +21,37 @@ public class SaveRecipeAndExitOption : IMenuOption
         _recipeStoreClient = new RecipeStoreClient();
     }
 
-    public async Task<IStrategy> ExecuteOption()
+    public async Task<IStrategy?> ExecuteOption()
     {
+        var isWrongInputValue = false;
+
         while (true)
         {
             Console.Clear();
             Console.WriteLine("\n\n--- Recipe summary: ---");
             _displayRecipeSummaryFallbackMessageStrategy.Execute();
             Console.WriteLine("\n\n--- Are you sure the recipe is complete? (y/n) ---");
+
+            if (isWrongInputValue)
+            {
+                Console.WriteLine("\nPlease, answer \"y\" or \"n\".");
+            }
+
             var recipeCompletenessAnswer = Console.ReadLine()?.ToLower();
             switch (recipeCompletenessAnswer)
             {
                 case "y":
                     var recipe = _recipeBuilder.Build();
-                    _recipeBuildingMenu.Exit();
+
                     await _recipeStoreClient.SaveRecipeInRecipeStore(recipe);
 
-                    return await Task.FromResult<IStrategy>(new RecipeAddedFallbackMessageStrategy());
+                    _recipeBuildingMenu.Exit();
+
+                    return await Task.FromResult<IStrategy?>(new RecipeAddedFallbackMessageStrategy());
                 case "n":
-                    Console.WriteLine("\nContinue then, please!"); // not working correctly
-                    continue;
+                    return await Task.FromResult<IStrategy?>(new ContinueRecipeAdditionFallbackMessageStrategy());
                 default:
-                    Console.WriteLine("\nPlease, answer \"y\" or \"n\".");
+                    isWrongInputValue = true;
                     continue;
             }
         }

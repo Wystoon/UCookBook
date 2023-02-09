@@ -4,5 +4,5 @@ namespace UCookBook.Dialog.Interfaces;
 
 public interface IMenuOption
 {
-    public Task<IStrategy>? ExecuteOption();
+    public Task<IStrategy?> ExecuteOption();
 }
