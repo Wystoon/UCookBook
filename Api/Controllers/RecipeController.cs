@@ -12,10 +12,12 @@ namespace Api.Controllers;
 public class RecipeController : ControllerBase
 {
     private readonly IRecipeStoreRepository _recipeStoreRepository;
+    private readonly ILogger<RecipeController> _logger;
 
-    public RecipeController(IRecipeStoreRepository recipeStoreRepository)
+    public RecipeController(IRecipeStoreRepository recipeStoreRepository, ILogger<RecipeController> logger)
     {
         _recipeStoreRepository = recipeStoreRepository;
+        _logger = logger;
     }
 
     [HttpPost]
@@ -27,11 +29,13 @@ public class RecipeController : ControllerBase
     {
         try
         {
+            _logger.LogInformation("SaveRecipe invoked");
             await _recipeStoreRepository.SaveRecipe(recipe);
             return Ok();
         }
         catch (RecipeStoreRepositoryException e)
         {
+            _logger.LogError("SaveRecipe failed");
             return StatusCode(500, $"Error: {e.Message}");
         }
     }
@@ -46,10 +50,12 @@ public class RecipeController : ControllerBase
     {
         try
         {
+            _logger.LogInformation("GetRecipeById invoked");
             return Ok(await _recipeStoreRepository.GetRecipeById(id));
         }
         catch (RecipeNotFoundException e)
         {
+            _logger.LogError("GetRecipeById failed");
             return NotFound(e.Message);
         }
     }
@@ -64,10 +70,12 @@ public class RecipeController : ControllerBase
     {
         try
         {
+            _logger.LogInformation("GetRecipeByName invoked");
             return Ok(await _recipeStoreRepository.GetRecipeByName(name));
         }
         catch (RecipeNotFoundException e)
         {
+            _logger.LogError("GetRecipeByName failed");
             return NotFound(e.Message);
         }
     }

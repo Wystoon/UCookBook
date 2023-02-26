@@ -1,6 +1,6 @@
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Dialog.Menus;
-using UCookBook.HttpClient;
+using UCookBook.Infrastructure;
 using UCookBook.Strategies;
 
 namespace UCookBook.Dialog.Options;
@@ -13,7 +13,7 @@ public class ReadRecipeByNameOption : IMenuOption
     public ReadRecipeByNameOption(DialogMenu menu)
     {
         _menu = menu;
-        _recipeStoreClient = new RecipeStoreClient();
+        _recipeStoreClient = new RecipeStoreClient(new HttpClient());
     }
 
     public async Task<IStrategy?> ExecuteOption()

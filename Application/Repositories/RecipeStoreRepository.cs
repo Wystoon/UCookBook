@@ -17,6 +17,10 @@ public class RecipeStoreRepository : IRecipeStoreRepository
         _context = context;
     }
 
+    public RecipeStoreRepository()
+    {
+    }
+
     public async Task SaveRecipe(Recipe recipe)
     {
         const string query = "INSERT INTO recipes (recipeName) Values (@recipeName) RETURNING id";
@@ -94,6 +98,9 @@ public class RecipeStoreRepository : IRecipeStoreRepository
         {
             var multiResult = await connection.QueryMultipleAsync(query, parameters);
             var recipesRow = multiResult.Read<RecipeRow>().FirstOrDefault();
+            
+            //check for null/empty, in controller return 204
+            
             var ingredientsRow = multiResult.Read<IngredientsRow>()
                 .Select(r => new Ingredient { Name = r.Name, Weight = r.Weight }).ToList();
             var spicesRow = multiResult.Read<SpicesRow>()

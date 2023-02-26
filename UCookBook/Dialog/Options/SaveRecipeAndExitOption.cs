@@ -1,7 +1,7 @@
 using Application.Builders;
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Dialog.Menus;
-using UCookBook.HttpClient;
+using UCookBook.Infrastructure;
 using UCookBook.Strategies;
 
 namespace UCookBook.Dialog.Options;
@@ -18,7 +18,7 @@ public class SaveRecipeAndExitOption : IMenuOption
         _recipeBuilder = recipeBuilder;
         _displayRecipeSummaryFallbackMessageStrategy = new DisplayRecipeSummaryFallbackMessageStrategy(_recipeBuilder);
         _recipeBuildingMenu = recipeBuildingMenu;
-        _recipeStoreClient = new RecipeStoreClient();
+        _recipeStoreClient = new RecipeStoreClient(new HttpClient());
     }
 
     public async Task<IStrategy?> ExecuteOption()
