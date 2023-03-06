@@ -3,7 +3,9 @@ using System.Text;
 using System.Text.Json;
 using Api;
 using Application.Models;
+using Application.Repositories;
 using FluentAssertions;
+using Moq;
 using UcookBook.Tests.Integration.Helpers;
 using Xunit;
 
@@ -12,6 +14,7 @@ namespace UcookBook.Tests.Integration;
 public class RecipeAdditionTest
 {
     private readonly HttpClient _httpClient;
+    private readonly Mock<IRecipeStoreRepository> _recipeStoreRepositoryMock;
 
     private const string SaveRecipeEndpoint = "v1/recipe";
     private const string GetRecipeByIdEndpoint = "v1/recipes/{0}";
@@ -22,10 +25,12 @@ public class RecipeAdditionTest
         {
             PropertyNameCaseInsensitive = true
         };
-    
+
     public RecipeAdditionTest()
     {
         var testWebApplicationFactory = new TestWebApplicationFactory<Program>();
+        _recipeStoreRepositoryMock = testWebApplicationFactory
+            .GetTestWebApplicationFactoryMockHelper().RecipeStoreRepositoryMock;
         _httpClient = testWebApplicationFactory.CreateConfiguredHttpClient();
     }
 
@@ -33,7 +38,7 @@ public class RecipeAdditionTest
     public async Task Save_Recipe_In_RecipeStore()
     {
         var stringContent = new StringContent(
-            JsonSerializer.Serialize(TestWebApplicationFactoryMockHelper.GetTestRecipe()), Encoding.UTF8,
+            JsonSerializer.Serialize(CreateTestRecipe()), Encoding.UTF8,
             "application/json");
 
         var request = new HttpRequestMessage(HttpMethod.Post, SaveRecipeEndpoint)
@@ -49,7 +54,11 @@ public class RecipeAdditionTest
     [Fact]
     public async Task Get_Recipe_By_RecipeId()
     {
-        var expectedRecipe = TestWebApplicationFactoryMockHelper.GetTestRecipe();
+        var expectedRecipe = CreateTestRecipe();
+        
+        _recipeStoreRepositoryMock.Setup(g => g.GetRecipeById(
+                expectedRecipe.Id))
+            .Returns(Task.FromResult(expectedRecipe));
 
         var request =
             new HttpRequestMessage(HttpMethod.Get, $"{string.Format(GetRecipeByIdEndpoint, expectedRecipe.Id)}");
@@ -66,7 +75,11 @@ public class RecipeAdditionTest
     [Fact]
     public async Task Get_Recipe_By_RecipeName()
     {
-        var expectedRecipe = TestWebApplicationFactoryMockHelper.GetTestRecipe();
+        var expectedRecipe = CreateTestRecipe();
+
+        _recipeStoreRepositoryMock.Setup(g => g.GetRecipeByName(
+                expectedRecipe.Name!))
+            .Returns(Task.FromResult(expectedRecipe)!);
 
         var request =
             new HttpRequestMessage(HttpMethod.Get, $"{string.Format(GetRecipeByNameEndpoint, expectedRecipe.Name)}");
@@ -79,4 +92,42 @@ public class RecipeAdditionTest
         responseObject?.Id.Should().Be(expectedRecipe.Id);
         responseObject?.Name.Should().Be(expectedRecipe.Name);
     }
+
+    private static Recipe CreateTestRecipe() =>
+        new()
+        {
+            Id = 100,
+            Name = "TestRecipe",
+            Ingredients = new List<Ingredient>
+            {
+                new()
+                {
+                    Name = "TestIngredient1",
+                    Weight = 123
+                },
+                new()
+                {
+                    Name = "TestIngredient2",
+                    Weight = 323
+                }
+            },
+            Spices = new List<Spice>
+            {
+                new()
+                {
+                    Name = "TestSpice1",
+                    Weight = 423
+                },
+                new()
+                {
+                    Name = "TestSpice2",
+                    Weight = 523
+                },
+                new()
+                {
+                    Name = "TestSpice3",
+                    Weight = 623
+                }
+            }
+        };
 }

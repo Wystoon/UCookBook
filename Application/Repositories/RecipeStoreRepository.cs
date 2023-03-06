@@ -4,7 +4,6 @@ using Application.Models.Context;
 using Application.Models.DTO;
 using Application.Models.Interfaces;
 using Dapper;
-using Microsoft.Data.Sqlite;
 
 namespace Application.Repositories;
 
@@ -30,37 +29,35 @@ public class RecipeStoreRepository : IRecipeStoreRepository
 
         using var connection = _context.CreateConnection();
 
-        try
+        var recipeDbIndex = await connection.ExecuteScalarAsync<string>(query, parameters);
+
+        if (recipeDbIndex is null)
         {
-            var recipeDbIndex = await connection.ExecuteScalarAsync(query, parameters);
+            throw new RecipeStoreRepositoryException("Recipe has not been saved");
+        }
 
-            if (int.TryParse(recipeDbIndex.ToString(), out var parsedRecipeDbIndex))
+        if (int.TryParse(recipeDbIndex.ToString(), out var parsedRecipeDbIndex))
+        {
+            const string ingredientsQuery =
+                "INSERT INTO ingredients (recipeId, ingredientName, ingredientWeight) Values ($recipeId, $name, $weight)";
+            const string spicesQuery =
+                "INSERT INTO spices (recipeId, spiceName, spiceWeight) Values ($recipeId, $name, $weight)";
+
+            if (recipe.Ingredients.Any())
             {
-                const string ingredientsQuery =
-                    "INSERT INTO ingredients (recipeId, ingredientName, ingredientWeight) Values ($recipeId, $name, $weight)";
-                const string spicesQuery =
-                    "INSERT INTO spices (recipeId, spiceName, spiceWeight) Values ($recipeId, $name, $weight)";
-
-                if (recipe.Ingredients.Any())
+                foreach (var ingredient in recipe.Ingredients)
                 {
-                    foreach (var ingredient in recipe.Ingredients)
-                    {
-                        await SaveRecipeContent(parsedRecipeDbIndex, ingredient, ingredientsQuery);
-                    }
-                }
-
-                if (recipe.Spices.Any())
-                {
-                    foreach (var spice in recipe.Spices)
-                    {
-                        await SaveRecipeContent(parsedRecipeDbIndex, spice, spicesQuery);
-                    }
+                    await SaveRecipeContent(parsedRecipeDbIndex, ingredient, ingredientsQuery);
                 }
             }
-        }
-        catch (SqliteException e)
-        {
-            throw new RecipeStoreRepositoryException($"Error: {e.Message} SQLite error code:{e.SqliteErrorCode}");
+
+            if (recipe.Spices.Any())
+            {
+                foreach (var spice in recipe.Spices)
+                {
+                    await SaveRecipeContent(parsedRecipeDbIndex, spice, spicesQuery);
+                }
+            }
         }
     }
 
@@ -94,28 +91,22 @@ public class RecipeStoreRepository : IRecipeStoreRepository
 
         var connection = _context.CreateConnection();
 
-        try
-        {
-            var multiResult = await connection.QueryMultipleAsync(query, parameters);
-            var recipesRow = multiResult.Read<RecipeRow>().FirstOrDefault();
-            
-            //check for null/empty, in controller return 204
-            
-            var ingredientsRow = multiResult.Read<IngredientsRow>()
-                .Select(r => new Ingredient { Name = r.Name, Weight = r.Weight }).ToList();
-            var spicesRow = multiResult.Read<SpicesRow>()
-                .Select(r => new Spice { Name = r.Name, Weight = r.Weight }).ToList();
+        var multiResult = await connection.QueryMultipleAsync(query, parameters);
+        var recipesRow = multiResult.Read<RecipeRow>().FirstOrDefault();
 
-            return new Recipe(recipesRow?.Name, ingredientsRow, spicesRow);
-        }
-        catch (SqliteException e)
+        if (recipesRow is null)
         {
-            if (e.SqliteErrorCode is 12)
-            {
-                throw new RecipeNotFoundException(e.Message);
-            }
-            return null!;
+            throw new RecipeNotFoundException("Recipe has not been found by provided parameter");
         }
+
+        //check for null/empty, in controller return 204
+
+        var ingredientsRow = multiResult.Read<IngredientsRow>()
+            .Select(r => new Ingredient { Name = r.Name, Weight = r.Weight }).ToList();
+        var spicesRow = multiResult.Read<SpicesRow>()
+            .Select(r => new Spice { Name = r.Name, Weight = r.Weight }).ToList();
+
+        return new Recipe(recipesRow?.Name, ingredientsRow, spicesRow);
     }
 
     public async Task<Recipe?> GetRecipeByName(string name)
@@ -141,36 +132,33 @@ public class RecipeStoreRepository : IRecipeStoreRepository
 
         var connection = _context.CreateConnection();
 
-        try
-        {
-            var rawRecipe = await connection.QueryAsync<Recipe, Ingredient, Spice, Recipe>(
-                sql: query,
-                map: (recipe, ingredient, spice) =>
-                {
-                    recipe.Ingredients.Add(ingredient);
-                    recipe.Spices.Add(spice);
-                    return recipe;
-                },
-                param: parameters,
-                splitOn: "Name");
-            IEnumerable<Recipe?> result = rawRecipe.GroupBy(r => r.Id).Select(g =>
+        var rawRecipe = await connection.QueryAsync<Recipe, Ingredient, Spice, Recipe>(
+            sql: query,
+            map: (recipe, ingredient, spice) =>
             {
-                var groupedRecipe = g.First();
-                groupedRecipe.Ingredients = g.Select(r => r.Ingredients.Single()).DistinctBy(i => i.Name).ToList();
-                groupedRecipe.Spices = g.Select(r => r.Spices.Single()).DistinctBy(s => s.Name).ToList();
-                return groupedRecipe;
-            });
+                recipe.Ingredients.Add(ingredient);
+                recipe.Spices.Add(spice);
+                return recipe;
+            },
+            param: parameters,
+            splitOn: "Name");
 
-            return result.FirstOrDefault();
-        }
-        catch (SqliteException e)
+        var rawRecipeEnumerable = rawRecipe.ToList();
+        
+        if (rawRecipeEnumerable.ToList().FirstOrDefault()?.Name is null)
         {
-            if (e.SqliteErrorCode is 12)
-            {
-                throw new RecipeNotFoundException(e.Message);
-            }
-            return null!;
+            throw new RecipeNotFoundException("Recipe has not been found by provided parameter");
         }
+
+        IEnumerable<Recipe?> result = rawRecipeEnumerable.GroupBy(r => r.Id).Select(g =>
+        {
+            var groupedRecipe = g.First();
+            groupedRecipe.Ingredients = g.Select(r => r.Ingredients.Single()).DistinctBy(i => i.Name).ToList();
+            groupedRecipe.Spices = g.Select(r => r.Spices.Single()).DistinctBy(s => s.Name).ToList();
+            return groupedRecipe;
+        });
+
+        return result.FirstOrDefault();
     }
 
     private async Task SaveRecipeContent(int recipeDbIndex, IRecipeContent recipeContent, string query)
