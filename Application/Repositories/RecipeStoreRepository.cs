@@ -20,7 +20,7 @@ public class RecipeStoreRepository : IRecipeStoreRepository
     {
     }
 
-    public async Task SaveRecipe(Recipe recipe)
+    public async Task<int> SaveRecipe(Recipe recipe)
     {
         const string query = "INSERT INTO recipes (recipeName) Values (@recipeName) RETURNING id";
 
@@ -36,7 +36,7 @@ public class RecipeStoreRepository : IRecipeStoreRepository
             throw new RecipeStoreRepositoryException("Recipe has not been saved");
         }
 
-        if (int.TryParse(recipeDbIndex.ToString(), out var parsedRecipeDbIndex))
+        if (int.TryParse(recipeDbIndex, out var parsedRecipeDbIndex))
         {
             const string ingredientsQuery =
                 "INSERT INTO ingredients (recipeId, ingredientName, ingredientWeight) Values ($recipeId, $name, $weight)";
@@ -59,9 +59,11 @@ public class RecipeStoreRepository : IRecipeStoreRepository
                 }
             }
         }
+
+        return parsedRecipeDbIndex;
     }
 
-    public async Task<Recipe> GetRecipeById(int id)
+    public async Task<Recipe?> GetRecipeById(int id)
     {
         const string query = @"
             SELECT 
@@ -96,17 +98,15 @@ public class RecipeStoreRepository : IRecipeStoreRepository
 
         if (recipesRow is null)
         {
-            throw new RecipeNotFoundException("Recipe has not been found by provided parameter");
+            return null;
         }
-
-        //check for null/empty, in controller return 204
 
         var ingredientsRow = multiResult.Read<IngredientsRow>()
             .Select(r => new Ingredient { Name = r.Name, Weight = r.Weight }).ToList();
         var spicesRow = multiResult.Read<SpicesRow>()
             .Select(r => new Spice { Name = r.Name, Weight = r.Weight }).ToList();
 
-        return new Recipe(recipesRow?.Name, ingredientsRow, spicesRow);
+        return new Recipe(recipesRow.Name, ingredientsRow, spicesRow, recipesRow.Id);
     }
 
     public async Task<Recipe?> GetRecipeByName(string name)
@@ -143,16 +143,17 @@ public class RecipeStoreRepository : IRecipeStoreRepository
             param: parameters,
             splitOn: "Name");
 
-        var rawRecipeEnumerable = rawRecipe.ToList();
+        var rawRecipeListed = rawRecipe.ToList();
         
-        if (rawRecipeEnumerable.ToList().FirstOrDefault()?.Name is null)
+        if (rawRecipeListed.FirstOrDefault()?.Name is null)
         {
-            throw new RecipeNotFoundException("Recipe has not been found by provided parameter");
+            return null;
         }
 
-        IEnumerable<Recipe?> result = rawRecipeEnumerable.GroupBy(r => r.Id).Select(g =>
+        IEnumerable<Recipe?> result = rawRecipeListed.GroupBy(r => r.Id).Select(g =>
         {
             var groupedRecipe = g.First();
+            groupedRecipe.Id = g.First().Id;
             groupedRecipe.Ingredients = g.Select(r => r.Ingredients.Single()).DistinctBy(i => i.Name).ToList();
             groupedRecipe.Spices = g.Select(r => r.Spices.Single()).DistinctBy(s => s.Name).ToList();
             return groupedRecipe;

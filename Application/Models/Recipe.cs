@@ -8,8 +8,9 @@ public class Recipe
     {
     }
     
-    public Recipe(string? name, List<Ingredient> ingredients, List<Spice> spices)
+    public Recipe(string? name, List<Ingredient> ingredients, List<Spice> spices, int id = default)
     {
+        Id = id;
         Name = name;
         Ingredients = ingredients;
         Spices = spices;

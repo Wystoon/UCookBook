@@ -10,10 +10,12 @@ public class ReadRecipeByIdOption : IMenuOption
     private readonly DialogMenu _menu;
     private readonly RecipeStoreClient _recipeStoreClient;
 
+    private const string BaseUrl = "https://localhost:7292/";
+
     public ReadRecipeByIdOption(DialogMenu menu)
     {
         _menu = menu;
-        _recipeStoreClient = new RecipeStoreClient(new HttpClient());
+        _recipeStoreClient = new RecipeStoreClient(new HttpClient { BaseAddress = new Uri(BaseUrl) });
     }
 
     public async Task<IStrategy?> ExecuteOption()
@@ -29,7 +31,13 @@ public class ReadRecipeByIdOption : IMenuOption
 
         if (!int.TryParse(userInput, out var userInputParsed)) return new InvalidInputStrategy();
 
-        return new ReadRecipeFallbackMessageStrategy(
-            _recipeStoreClient.GetRecipeFromRecipeStoreById(userInputParsed).Result);
+        var clientResponse = await _recipeStoreClient.GetRecipeFromRecipeStoreById(userInputParsed);
+
+        if (clientResponse?.Recipe != null)
+        {
+            return new ReadRecipeFallbackMessageStrategy(clientResponse.Recipe);
+        }
+
+        return new RecipeNotFoundFallbackMessageStrategy(clientResponse?.RecipeStoreError!);
     }
 }

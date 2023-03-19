@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Api.Responses;
 using Application.Exceptions;
 using Application.Models;
 using Application.Repositories;
@@ -30,12 +31,12 @@ public class RecipeController : ControllerBase
         try
         {
             _logger.LogInformation("SaveRecipe invoked");
-            await _recipeStoreRepository.SaveRecipe(recipe);
-            return Ok();
+            var recipeId = await _recipeStoreRepository.SaveRecipe(recipe);
+            return Ok(recipeId);
         }
         catch (RecipeStoreRepositoryException e)
         {
-            _logger.LogError("SaveRecipe failed");
+            _logger.LogError("Recipe");
             return StatusCode(500, $"Error: {e.Message}");
         }
     }
@@ -44,39 +45,33 @@ public class RecipeController : ControllerBase
     [Route("recipes/{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [SwaggerOperation(Tags = new[] { "Recipe retrieving process" })]
     public async Task<ActionResult<Recipe>> GetRecipeById([FromRoute] int id)
     {
-        try
-        {
-            _logger.LogInformation("GetRecipeById invoked");
-            return Ok(await _recipeStoreRepository.GetRecipeById(id));
-        }
-        catch (RecipeNotFoundException e)
-        {
-            _logger.LogError("GetRecipeById failed");
-            return NotFound(e.Message);
-        }
+        _logger.LogInformation("GetRecipeById invoked");
+        var response = await _recipeStoreRepository.GetRecipeById(id);
+
+        if (response is not null) return response;
+
+        _logger.LogError("Recipe not found by the provided id");
+        return NotFound(
+            new ErrorResponse("NotFound", $"Recipe with id: \"{id}\" has not been found"));
     }
 
     [HttpGet]
     [Route("recipes/{name}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [SwaggerOperation(Tags = new[] { "Recipe retrieving process" })]
     public async Task<ActionResult<Recipe>> GetRecipeByName([FromRoute] string name)
     {
-        try
-        {
-            _logger.LogInformation("GetRecipeByName invoked");
-            return Ok(await _recipeStoreRepository.GetRecipeByName(name));
-        }
-        catch (RecipeNotFoundException e)
-        {
-            _logger.LogError("GetRecipeByName failed");
-            return NotFound(e.Message);
-        }
+        _logger.LogInformation("GetRecipeByName invoked");
+        var response = await _recipeStoreRepository.GetRecipeByName(name);
+
+        if (response is not null) return response;
+
+        _logger.LogError("Recipe not found by the provided name");
+        return NotFound(
+            new ErrorResponse("NotFound", $"Recipe with name: \"{name}\" has not been found"));
     }
 }

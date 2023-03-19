@@ -24,7 +24,7 @@ public class RecipeStoreClient
         _httpClient = httpClient;
     }
 
-    public async Task SaveRecipeInRecipeStore(Recipe recipe)
+    public async Task<string?> SaveRecipeInRecipeStore(Recipe recipe)
     {
         var stringContent = new StringContent(JsonSerializer.Serialize(recipe, JsonSerializerOptions), Encoding.UTF8,
             "application/json");
@@ -36,68 +36,57 @@ public class RecipeStoreClient
 
         var response = await _httpClient.SendAsync(httpRequest);
 
-        if (response.StatusCode == HttpStatusCode.BadRequest)
-        {
-            throw new BadRequestException("Wrong parameter type/value entered");
-        }
-
         if (!response.IsSuccessStatusCode)
         {
-            throw new RecipeStoreClientException("Failed to get recipe by id");
+            throw new RecipeStoreClientException("Failed to save the recipe");
         }
+
+        return response.Content.ToString();
     }
 
-    public async Task<Recipe> GetRecipeFromRecipeStoreById(int id)
+    public async Task<RecipeStoreResponse?> GetRecipeFromRecipeStoreById(int id)
     {
         var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{string.Format(GetRecipeByIdEndpoint, id)}");
 
         var response = await _httpClient.SendAsync(httpRequest);
+        var content = await response.Content.ReadAsStreamAsync();
 
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
-            throw new RecipeNotFoundException($"Recipe with id: {id} was not found");
+            return new RecipeStoreResponse(
+                await JsonSerializer.DeserializeAsync<RecipeStoreError>(content, JsonSerializerOptions) ??
+                throw new JsonException());
         }
 
-        if (response.StatusCode == HttpStatusCode.BadRequest)
-        {
-            throw new BadRequestException("Wrong parameter type/value entered");
-        }
-
-        if (!response.IsSuccessStatusCode)
+        if (response.StatusCode == HttpStatusCode.InternalServerError)
         {
             throw new RecipeStoreClientException("Failed to get recipe by id");
         }
 
-        var content = await response.Content.ReadAsStreamAsync();
-        var responseObject = await JsonSerializer.DeserializeAsync<Recipe>(content, JsonSerializerOptions);
-
-        return responseObject!;
+        return new RecipeStoreResponse(await JsonSerializer.DeserializeAsync<Recipe>(content, JsonSerializerOptions) ??
+                                       throw new JsonException());
     }
 
-    public async Task<Recipe> GetRecipeFromRecipeStoreByName(string name)
+    public async Task<RecipeStoreResponse?> GetRecipeFromRecipeStoreByName(string name)
     {
         var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{string.Format(GetRecipeByNameEndpoint, name)}");
 
         var response = await _httpClient.SendAsync(httpRequest);
+        var content = await response.Content.ReadAsStreamAsync();
 
         if (response.StatusCode == HttpStatusCode.NotFound)
         {
-            throw new RecipeNotFoundException($"Recipe with name: {name} was not found");
+            return new RecipeStoreResponse(
+                await JsonSerializer.DeserializeAsync<RecipeStoreError>(content, JsonSerializerOptions) ??
+                throw new JsonException());
         }
 
-        if (response.StatusCode == HttpStatusCode.BadRequest)
-        {
-            throw new BadRequestException("Wrong parameter type/value entered");
-        }
-
-        if (!response.IsSuccessStatusCode)
+        if (response.StatusCode == HttpStatusCode.InternalServerError)
         {
             throw new RecipeStoreClientException("Failed to get recipe by name");
         }
 
-        var content = await response.Content.ReadAsStreamAsync();
-        var responseObject = await JsonSerializer.DeserializeAsync<Recipe>(content, JsonSerializerOptions);
-
-        return responseObject!;
+        return new RecipeStoreResponse(await JsonSerializer.DeserializeAsync<Recipe>(content, JsonSerializerOptions) ??
+                                       throw new JsonException());
     }
 }

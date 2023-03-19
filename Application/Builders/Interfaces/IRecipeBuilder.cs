@@ -1,4 +1,3 @@
-using Application.Models;
 using Application.Models.Interfaces;
 
 namespace Application.Builders.Interfaces;
