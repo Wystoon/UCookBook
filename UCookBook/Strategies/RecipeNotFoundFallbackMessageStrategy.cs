@@ -4,15 +4,20 @@ namespace UCookBook.Strategies;
 
 public class RecipeNotFoundFallbackMessageStrategy : IStrategy
 {
-    private readonly RecipeStoreError _recipeStoreError;
+    private readonly RecipeStoreError? _recipeStoreError;
 
-    public RecipeNotFoundFallbackMessageStrategy(RecipeStoreError recipeStoreError)
+    public RecipeNotFoundFallbackMessageStrategy(RecipeStoreError? recipeStoreError)
     {
         _recipeStoreError = recipeStoreError;
     }
 
     public void Execute()
     {
-        Console.WriteLine($"\n{_recipeStoreError.ErrorType}: {_recipeStoreError.Message}");
+        if (_recipeStoreError is null)
+        {
+            Console.WriteLine("\nRecipe not found, no details are obtainable at this time");
+        }
+        
+        Console.WriteLine($"\n{_recipeStoreError!.ErrorType}: {_recipeStoreError.Message}");
     }
 }

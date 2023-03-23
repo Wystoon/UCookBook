@@ -11,14 +11,13 @@ public class SaveRecipeAndExitOption : IMenuOption
     private readonly RecipeBuilder _recipeBuilder;
     private readonly DisplayRecipeSummaryFallbackMessageStrategy _displayRecipeSummaryFallbackMessageStrategy;
     private readonly RecipeBuildingMenu _recipeBuildingMenu;
-    private readonly RecipeStoreClient _recipeStoreClient;
+    private readonly RecipeStoreClient _recipeStoreClient = new();
 
     public SaveRecipeAndExitOption(RecipeBuilder recipeBuilder, RecipeBuildingMenu recipeBuildingMenu)
     {
         _recipeBuilder = recipeBuilder;
         _displayRecipeSummaryFallbackMessageStrategy = new DisplayRecipeSummaryFallbackMessageStrategy(_recipeBuilder);
         _recipeBuildingMenu = recipeBuildingMenu;
-        _recipeStoreClient = new RecipeStoreClient(new HttpClient());
     }
 
     public async Task<IStrategy?> ExecuteOption()
@@ -43,11 +42,10 @@ public class SaveRecipeAndExitOption : IMenuOption
                 case "y":
                     var recipe = _recipeBuilder.Build();
 
-                    await _recipeStoreClient.SaveRecipeInRecipeStore(recipe);
+                    var recipeId = await _recipeStoreClient.SaveRecipeInRecipeStore(recipe);
 
                     _recipeBuildingMenu.Exit();
-
-                    return await Task.FromResult<IStrategy?>(new RecipeAddedFallbackMessageStrategy());
+                    return await Task.FromResult<IStrategy?>(new RecipeAddedFallbackMessageStrategy(recipeId));
                 case "n":
                     return await Task.FromResult<IStrategy?>(new ContinueRecipeAdditionFallbackMessageStrategy());
                 default:

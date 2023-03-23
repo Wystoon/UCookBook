@@ -67,7 +67,8 @@ public class RecipeStoreRepository : IRecipeStoreRepository
     {
         const string query = @"
             SELECT 
-                recipeName as Name 
+                recipeName as Name,
+                id as Id
             FROM 
                 recipes 
             WHERE id = @id
@@ -112,8 +113,9 @@ public class RecipeStoreRepository : IRecipeStoreRepository
     public async Task<Recipe?> GetRecipeByName(string name)
     {
         const string query = @"
-            SELECT 
+            SELECT
                 r.recipeName as Name,
+                r.id as Id,
                 i.ingredientName as Name,
                 i.ingredientWeight as Weight,
                 s.spiceName as Name,

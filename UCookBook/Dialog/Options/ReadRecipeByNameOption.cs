@@ -8,14 +8,11 @@ namespace UCookBook.Dialog.Options;
 public class ReadRecipeByNameOption : IMenuOption
 {
     private readonly DialogMenu _menu;
-    private readonly RecipeStoreClient _recipeStoreClient;
-    
-    private const string BaseUrl = "https://localhost:7292/";
+    private readonly RecipeStoreClient _recipeStoreClient = new();
 
     public ReadRecipeByNameOption(DialogMenu menu)
     {
         _menu = menu;
-        _recipeStoreClient = new RecipeStoreClient(new HttpClient { BaseAddress = new Uri(BaseUrl) });
     }
 
     public async Task<IStrategy?> ExecuteOption()

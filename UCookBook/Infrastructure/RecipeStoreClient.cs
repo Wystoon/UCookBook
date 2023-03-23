@@ -14,17 +14,27 @@ public class RecipeStoreClient
     private const string GetRecipeByIdEndpoint = "v1/recipes/{0}";
     private const string GetRecipeByNameEndpoint = "v1/recipes/{0}";
 
+    private const string BaseUrl = "https://localhost:7292/";
+
     private static readonly JsonSerializerOptions JsonSerializerOptions = new()
     {
         PropertyNameCaseInsensitive = true
     };
 
+    public RecipeStoreClient()
+    {
+        _httpClient = new HttpClient
+        {
+            BaseAddress = new Uri(BaseUrl)
+        };
+    }
+    
     public RecipeStoreClient(HttpClient httpClient)
     {
         _httpClient = httpClient;
     }
 
-    public async Task<string?> SaveRecipeInRecipeStore(Recipe recipe)
+    public async Task<int> SaveRecipeInRecipeStore(Recipe recipe)
     {
         var stringContent = new StringContent(JsonSerializer.Serialize(recipe, JsonSerializerOptions), Encoding.UTF8,
             "application/json");
@@ -35,16 +45,17 @@ public class RecipeStoreClient
         };
 
         var response = await _httpClient.SendAsync(httpRequest);
+        var responseContent = await response.Content.ReadAsStringAsync();
 
         if (!response.IsSuccessStatusCode)
         {
             throw new RecipeStoreClientException("Failed to save the recipe");
         }
 
-        return response.Content.ToString();
+        return int.Parse(responseContent);
     }
 
-    public async Task<RecipeStoreResponse?> GetRecipeFromRecipeStoreById(int id)
+    public async Task<RecipeStoreResponse> GetRecipeFromRecipeStoreById(int id)
     {
         var httpRequest = new HttpRequestMessage(HttpMethod.Get, $"{string.Format(GetRecipeByIdEndpoint, id)}");
 
@@ -63,8 +74,8 @@ public class RecipeStoreClient
             throw new RecipeStoreClientException("Failed to get recipe by id");
         }
 
-        return new RecipeStoreResponse(await JsonSerializer.DeserializeAsync<Recipe>(content, JsonSerializerOptions) ??
-                                       throw new JsonException());
+        return new RecipeStoreResponse(
+            (await JsonSerializer.DeserializeAsync<Recipe>(content, JsonSerializerOptions))!);
     }
 
     public async Task<RecipeStoreResponse?> GetRecipeFromRecipeStoreByName(string name)
@@ -86,7 +97,7 @@ public class RecipeStoreClient
             throw new RecipeStoreClientException("Failed to get recipe by name");
         }
 
-        return new RecipeStoreResponse(await JsonSerializer.DeserializeAsync<Recipe>(content, JsonSerializerOptions) ??
-                                       throw new JsonException());
+        return new RecipeStoreResponse(
+            (await JsonSerializer.DeserializeAsync<Recipe>(content, JsonSerializerOptions))!);
     }
 }

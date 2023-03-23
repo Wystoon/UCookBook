@@ -31,8 +31,7 @@ public class RecipeController : ControllerBase
         try
         {
             _logger.LogInformation("SaveRecipe invoked");
-            var recipeId = await _recipeStoreRepository.SaveRecipe(recipe);
-            return Ok(recipeId);
+            return Ok(await _recipeStoreRepository.SaveRecipe(recipe));
         }
         catch (RecipeStoreRepositoryException e)
         {

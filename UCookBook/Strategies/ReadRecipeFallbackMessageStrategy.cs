@@ -13,7 +13,8 @@ public class ReadRecipeFallbackMessageStrategy : IStrategy
 
     public void Execute()
     {
-        Console.WriteLine($"\nRecipe name: \n\n{_recipe.Name}");
+        Console.WriteLine($"\nRecipe's name: \n\n{_recipe.Name}");
+        Console.WriteLine($"\nRecipe's id: \n\n{_recipe.Id}");
         _recipe.DisplayRecipeContent(_recipe.Ingredients);
         _recipe.DisplayRecipeContent(_recipe.Spices);
     }
