@@ -8,11 +8,12 @@ namespace UCookBook.Dialog.Options;
 public class ReadRecipeByIdOption : IMenuOption
 {
     private readonly DialogMenu _menu;
-    private readonly RecipeStoreClient _recipeStoreClient = new();
+    private readonly RecipeStoreClient _recipeStoreClient;
 
-    public ReadRecipeByIdOption(DialogMenu menu)
+    public ReadRecipeByIdOption(DialogMenu menu, RecipeStoreClient recipeStoreClient)
     {
         _menu = menu;
+        _recipeStoreClient = recipeStoreClient;
     }
 
     public async Task<IStrategy?> ExecuteOption()

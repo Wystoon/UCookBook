@@ -28,13 +28,13 @@ public class RecipeStoreClient
             BaseAddress = new Uri(BaseUrl)
         };
     }
-    
+
     public RecipeStoreClient(HttpClient httpClient)
     {
         _httpClient = httpClient;
     }
 
-    public async Task<int> SaveRecipeInRecipeStore(Recipe recipe)
+    public async Task<RecipeStoreResponse> SaveRecipeInRecipeStore(Recipe recipe)
     {
         var stringContent = new StringContent(JsonSerializer.Serialize(recipe, JsonSerializerOptions), Encoding.UTF8,
             "application/json");
@@ -52,7 +52,7 @@ public class RecipeStoreClient
             throw new RecipeStoreClientException("Failed to save the recipe");
         }
 
-        return int.Parse(responseContent);
+        return new RecipeStoreResponse { RecipeId = int.Parse(responseContent) };
     }
 
     public async Task<RecipeStoreResponse> GetRecipeFromRecipeStoreById(int id)

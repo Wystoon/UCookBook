@@ -1,11 +1,19 @@
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Dialog.Options;
+using UCookBook.Infrastructure;
 
 namespace UCookBook.Dialog.Menus;
 
 public class RecipeReadingMenu : DialogMenu
 {
+    private readonly RecipeStoreClient _recipeStoreClient;
+
     private const string MessageKey = "RecipeReadingMessage";
+
+    public RecipeReadingMenu(RecipeStoreClient recipeStoreClient)
+    {
+        _recipeStoreClient = recipeStoreClient;
+    }
 
     protected override string GetMenuMessageKey()
     {
@@ -16,8 +24,8 @@ public class RecipeReadingMenu : DialogMenu
     {
         return new Dictionary<string, IMenuOption>
         {
-            { "1", new ReadRecipeByIdOption(this) },
-            { "2", new ReadRecipeByNameOption(this) },
+            { "1", new ReadRecipeByIdOption(this, _recipeStoreClient) },
+            { "2", new ReadRecipeByNameOption(this, _recipeStoreClient) },
             { "x", new ExitMenuOption(this) }
         };
     }

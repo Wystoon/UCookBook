@@ -4,6 +4,10 @@ namespace UCookBook.Infrastructure;
 
 public class RecipeStoreResponse
 {
+    public RecipeStoreResponse()
+    {
+    }
+
     public RecipeStoreResponse(Recipe recipe)
     {
         Recipe = recipe;
@@ -16,4 +20,5 @@ public class RecipeStoreResponse
 
     public Recipe? Recipe { get; }
     public RecipeStoreError? RecipeStoreError { get; }
+    public int RecipeId { get; set; }
 }

@@ -1,13 +1,21 @@
 using Application.Builders;
 using UCookBook.Dialog.Interfaces;
 using UCookBook.Dialog.Options;
+using UCookBook.Infrastructure;
 
 namespace UCookBook.Dialog.Menus;
 
 public class RecipeBuildingMenu : DialogMenu
 {
     private readonly RecipeBuilder _recipeBuilder = new();
+    private readonly RecipeStoreClient _recipeStoreClient;
+
     private const string MessageKey = "RecipeBuildingMessage";
+
+    public RecipeBuildingMenu(RecipeStoreClient recipeStoreClient)
+    {
+        _recipeStoreClient = recipeStoreClient;
+    }
 
     protected override Dictionary<string, IMenuOption> GetMenuOptions()
     {
@@ -17,7 +25,7 @@ public class RecipeBuildingMenu : DialogMenu
             { "2", new AddRecipeIngredientOption(_recipeBuilder) },
             { "3", new AddRecipeSpiceOption(_recipeBuilder) },
             { "d", new DisplayRecipeSummaryOption(_recipeBuilder) },
-            { "0", new SaveRecipeAndExitOption(_recipeBuilder, this) },
+            { "0", new SaveRecipeAndExitOption(_recipeBuilder, this, _recipeStoreClient) },
             { "x", new ExitMenuOption(this) }
         };
     }
