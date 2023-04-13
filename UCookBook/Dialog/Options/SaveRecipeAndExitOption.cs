@@ -47,7 +47,7 @@ public class SaveRecipeAndExitOption : IMenuOption
 
                     _recipeBuildingMenu.Exit();
 
-                    return await Task.FromResult<IStrategy?>(new RecipeAddedFallbackMessageStrategy(response.RecipeId));
+                    return await Task.FromResult<IStrategy?>(new RecipeAddedFallbackMessageStrategy(response.Recipe.Id));
                 case "n":
                     return await Task.FromResult<IStrategy?>(new ContinueRecipeAdditionFallbackMessageStrategy());
                 default:

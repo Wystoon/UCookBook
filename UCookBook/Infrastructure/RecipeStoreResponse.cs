@@ -18,7 +18,6 @@ public class RecipeStoreResponse
         RecipeStoreError = recipeStoreError;
     }
 
-    public Recipe? Recipe { get; }
+    public Recipe? Recipe { get; init; }
     public RecipeStoreError? RecipeStoreError { get; }
-    public int RecipeId { get; set; }
 }

@@ -16,11 +16,7 @@ public class RecipeStoreRepository : IRecipeStoreRepository
         _context = context;
     }
 
-    public RecipeStoreRepository()
-    {
-    }
-
-    public async Task<int> SaveRecipe(Recipe recipe)
+    public async Task<Recipe?> SaveRecipe(Recipe recipe)
     {
         const string query = "INSERT INTO recipes (recipeName) Values (@recipeName) RETURNING id";
 
@@ -60,7 +56,7 @@ public class RecipeStoreRepository : IRecipeStoreRepository
             }
         }
 
-        return parsedRecipeDbIndex;
+        return await GetRecipeById(parsedRecipeDbIndex);
     }
 
     public async Task<Recipe?> GetRecipeById(int id)
