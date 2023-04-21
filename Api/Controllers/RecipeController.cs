@@ -26,7 +26,7 @@ public class RecipeController : ControllerBase
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     [SwaggerOperation(Tags = new[] { "Recipe addition process" })]
-    public async Task<ActionResult> SaveRecipe([FromBody] [Required] Recipe recipe)
+    public async Task<ActionResult> SaveRecipe([FromBody][Required] Recipe recipe)
     {
         try
         {

@@ -11,9 +11,9 @@ public class SaveRecipeAndExitOption : IMenuOption
     private readonly RecipeBuilder _recipeBuilder;
     private readonly DisplayRecipeSummaryFallbackMessageStrategy _displayRecipeSummaryFallbackMessageStrategy;
     private readonly RecipeBuildingMenu _recipeBuildingMenu;
-    private readonly RecipeStoreClient _recipeStoreClient;
+    private readonly IRecipeStoreClient _recipeStoreClient;
 
-    public SaveRecipeAndExitOption(RecipeBuilder recipeBuilder, RecipeBuildingMenu recipeBuildingMenu, RecipeStoreClient recipeStoreClient)
+    public SaveRecipeAndExitOption(RecipeBuilder recipeBuilder, RecipeBuildingMenu recipeBuildingMenu, IRecipeStoreClient recipeStoreClient)
     {
         _recipeBuilder = recipeBuilder;
         _displayRecipeSummaryFallbackMessageStrategy = new DisplayRecipeSummaryFallbackMessageStrategy(_recipeBuilder);

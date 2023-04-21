@@ -6,7 +6,7 @@ using Application.Models;
 
 namespace UCookBook.Infrastructure;
 
-public class RecipeStoreClient
+public class RecipeStoreClient : IRecipeStoreClient
 {
     private readonly HttpClient _httpClient;
 
@@ -54,20 +54,15 @@ public class RecipeStoreClient
         var response = await _httpClient.SendAsync(httpRequest);
         var responseContent = await response.Content.ReadAsStreamAsync();
 
-        if (response.StatusCode == HttpStatusCode.NotFound)
+        return response.StatusCode switch
         {
-            return new RecipeStoreResponse(
+            HttpStatusCode.NotFound => new RecipeStoreResponse(
                 await JsonSerializer.DeserializeAsync<RecipeStoreError>(responseContent, JsonSerializerOptions) ??
-                throw new JsonException());
-        }
-
-        if (response.StatusCode == HttpStatusCode.InternalServerError)
-        {
-            throw new RecipeStoreClientException("Failed to get recipe by id");
-        }
-
-        return new RecipeStoreResponse(
-            (await JsonSerializer.DeserializeAsync<Recipe>(responseContent, JsonSerializerOptions))!);
+                throw new JsonException()),
+            HttpStatusCode.InternalServerError => throw new RecipeStoreClientException("Failed to get recipe by id"),
+            _ => new RecipeStoreResponse(
+                (await JsonSerializer.DeserializeAsync<Recipe>(responseContent, JsonSerializerOptions))!)
+        };
     }
 
     public async Task<RecipeStoreResponse?> GetRecipeFromRecipeStoreByName(string name)

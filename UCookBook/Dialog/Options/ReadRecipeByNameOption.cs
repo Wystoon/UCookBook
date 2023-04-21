@@ -8,9 +8,9 @@ namespace UCookBook.Dialog.Options;
 public class ReadRecipeByNameOption : IMenuOption
 {
     private readonly DialogMenu _menu;
-    private readonly RecipeStoreClient _recipeStoreClient;
+    private readonly IRecipeStoreClient _recipeStoreClient;
 
-    public ReadRecipeByNameOption(DialogMenu menu, RecipeStoreClient recipeStoreClient)
+    public ReadRecipeByNameOption(DialogMenu menu, IRecipeStoreClient recipeStoreClient)
     {
         _menu = menu;
         _recipeStoreClient = recipeStoreClient;

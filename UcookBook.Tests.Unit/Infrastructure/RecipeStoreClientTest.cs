@@ -11,7 +11,7 @@ namespace UcookBook.Tests.Unit.Infrastructure;
 public class RecipeStoreClientTest
 {
     private const string BaseUrl = "https://localhost:7292/";
-    
+
     private readonly Mock<DelegatingHandler> _httpClientHandlerMock;
     private readonly RecipeStoreClient _recipeStoreClient;
 
@@ -29,14 +29,17 @@ public class RecipeStoreClientTest
     [Fact]
     public async Task Save_Recipe_In_Recipe_Store()
     {
-        var recipe = CreateTestRecipe(100, "TestRecipe");
+        var recipe = CreateTestRecipe("TestRecipe", null);
 
         _httpClientHandlerMock.Protected()
             .Setup<Task<HttpResponseMessage>>("SendAsync",
-                ItExpr.Is<HttpRequestMessage>(p => 
-                        p.RequestUri == new Uri($"{BaseUrl}v1/recipe")),
+                ItExpr.Is<HttpRequestMessage>(p =>
+                    p.RequestUri == new Uri($"{BaseUrl}v1/recipe")),
                 ItExpr.IsAny<CancellationToken>())
-            .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK))
+            .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.NoContent)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(new RecipeStoreResponse { Recipe = recipe }))
+            })
             .Verifiable();
 
         await _recipeStoreClient.SaveRecipeInRecipeStore(recipe);
@@ -48,7 +51,7 @@ public class RecipeStoreClientTest
     public async Task Get_Recipe_By_RecipeId()
     {
         const int recipeId = 100;
-        var recipe = CreateTestRecipe(recipeId, "TestRecipe");
+        var recipe = CreateTestRecipe("TestRecipe", recipeId);
 
         _httpClientHandlerMock.Protected()
             .Setup<Task<HttpResponseMessage>>("SendAsync",
@@ -71,7 +74,7 @@ public class RecipeStoreClientTest
     public async Task Get_Recipe_By_RecipeName()
     {
         const string recipeName = "TestRecipe";
-        var recipe = CreateTestRecipe(100, recipeName);
+        var recipe = CreateTestRecipe(recipeName, 100);
 
         _httpClientHandlerMock.Protected()
             .Setup<Task<HttpResponseMessage>>("SendAsync",
@@ -90,11 +93,10 @@ public class RecipeStoreClientTest
         _httpClientHandlerMock.Verify();
     }
 
-    private static Recipe CreateTestRecipe(int recipeId, string recipeName)
+    private static Recipe CreateTestRecipe(string recipeName, int? recipeId)
     {
-        return new Recipe
+        var recipe = new Recipe
         {
-            Id = recipeId,
             Name = recipeName,
             Ingredients = new List<Ingredient>
             {
@@ -128,5 +130,12 @@ public class RecipeStoreClientTest
                 }
             }
         };
+
+        if (recipeId is not null)
+        {
+            recipe.Id = recipeId.Value;
+        }
+
+        return recipe;
     }
 }

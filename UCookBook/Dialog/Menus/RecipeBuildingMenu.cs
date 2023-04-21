@@ -8,11 +8,11 @@ namespace UCookBook.Dialog.Menus;
 public class RecipeBuildingMenu : DialogMenu
 {
     private readonly RecipeBuilder _recipeBuilder = new();
-    private readonly RecipeStoreClient _recipeStoreClient;
+    private readonly IRecipeStoreClient _recipeStoreClient;
 
     private const string MessageKey = "RecipeBuildingMessage";
 
-    public RecipeBuildingMenu(RecipeStoreClient recipeStoreClient)
+    public RecipeBuildingMenu(IRecipeStoreClient recipeStoreClient)
     {
         _recipeStoreClient = recipeStoreClient;
     }

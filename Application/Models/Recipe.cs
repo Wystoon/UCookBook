@@ -7,7 +7,7 @@ public class Recipe
     public Recipe()
     {
     }
-    
+
     public Recipe(string? name, List<Ingredient> ingredients, List<Spice> spices, int id = default)
     {
         Id = id;

@@ -17,7 +17,7 @@ public class RecipeNotFoundFallbackMessageStrategy : IStrategy
         {
             Console.WriteLine("\nRecipe not found, no details are obtainable at this time");
         }
-        
+
         Console.WriteLine($"\n{_recipeStoreError!.ErrorType}: {_recipeStoreError.Message}");
     }
 }

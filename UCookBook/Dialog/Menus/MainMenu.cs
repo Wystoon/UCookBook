@@ -13,7 +13,7 @@ public class MainMenu : DialogMenu
     protected override Dictionary<string, IMenuOption> GetMenuOptions()
     {
         var recipeStoreClient = _recipeStoreClientFactory.CreateRecipeStoreClient();
-        
+
         return new Dictionary<string, IMenuOption>
         {
             { "1", new RecipeReadingMenu(recipeStoreClient) },

@@ -48,17 +48,17 @@ public class RecipeAdditionTest
 
         var response = await _httpClient.SendAsync(request);
 
-        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        response.StatusCode.Should().Be(HttpStatusCode.NoContent);
     }
 
     [Fact]
     public async Task Get_Recipe_By_RecipeId()
     {
         var expectedRecipe = CreateTestRecipe();
-        
+
         _recipeStoreRepositoryMock.Setup(g => g.GetRecipeById(
                 expectedRecipe.Id))
-            .Returns(Task.FromResult(expectedRecipe));
+            .Returns(Task.FromResult(expectedRecipe)!);
 
         var request =
             new HttpRequestMessage(HttpMethod.Get, $"{string.Format(GetRecipeByIdEndpoint, expectedRecipe.Id)}");
@@ -96,7 +96,6 @@ public class RecipeAdditionTest
     private static Recipe CreateTestRecipe() =>
         new()
         {
-            Id = 100,
             Name = "TestRecipe",
             Ingredients = new List<Ingredient>
             {

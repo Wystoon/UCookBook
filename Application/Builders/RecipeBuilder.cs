@@ -14,7 +14,7 @@ public class RecipeBuilder : IRecipeBuilder
     public Recipe Build()
     {
         var recipe = new Recipe(_name, _ingredients, _spices);
-        
+
         _recipe = recipe;
         Reset();
         return _recipe;
@@ -34,12 +34,12 @@ public class RecipeBuilder : IRecipeBuilder
 
     public void AddIngredient(string? name, int weight)
     {
-        _ingredients.Add(new Ingredient{ Name = name, Weight = weight});
+        _ingredients.Add(new Ingredient { Name = name, Weight = weight });
     }
 
     public void AddSpice(string? name, int weight)
     {
-        _spices.Add(new Spice { Name = name, Weight = weight});
+        _spices.Add(new Spice { Name = name, Weight = weight });
     }
 
     public string GetName()

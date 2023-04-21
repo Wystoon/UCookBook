@@ -2,7 +2,7 @@ namespace UCookBook.Infrastructure;
 
 public class RecipeStoreClientFactory : IRecipeStoreClientFactory
 {
-    public RecipeStoreClient CreateRecipeStoreClient()
+    public IRecipeStoreClient CreateRecipeStoreClient()
     {
         return new RecipeStoreClient(
             new HttpClient

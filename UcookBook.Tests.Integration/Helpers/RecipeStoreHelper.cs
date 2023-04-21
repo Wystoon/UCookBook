@@ -25,7 +25,7 @@ public class RecipeStoreHelper
     {
         _recipeStoreMock.Dispose();
     }
-    
+
     public void MockSaveRecipeEndpoint(Recipe recipe,
         HttpStatusCode httpStatusCode = HttpStatusCode.OK)
     {

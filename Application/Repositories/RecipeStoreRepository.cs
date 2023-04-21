@@ -25,38 +25,37 @@ public class RecipeStoreRepository : IRecipeStoreRepository
 
         using var connection = _context.CreateConnection();
 
-        var recipeDbIndex = await connection.ExecuteScalarAsync<string>(query, parameters);
+        int? recipeDbIndex = await connection.ExecuteScalarAsync<int>(query, parameters);
 
         if (recipeDbIndex is null)
         {
             throw new RecipeStoreRepositoryException("Recipe has not been saved");
         }
 
-        if (int.TryParse(recipeDbIndex, out var parsedRecipeDbIndex))
+        const string ingredientsQuery =
+            "INSERT INTO ingredients (recipeId, ingredientName, ingredientWeight) Values ($recipeId, $name, $weight)";
+        const string spicesQuery =
+            "INSERT INTO spices (recipeId, spiceName, spiceWeight) Values ($recipeId, $name, $weight)";
+
+        if (recipe.Ingredients.Any())
         {
-            const string ingredientsQuery =
-                "INSERT INTO ingredients (recipeId, ingredientName, ingredientWeight) Values ($recipeId, $name, $weight)";
-            const string spicesQuery =
-                "INSERT INTO spices (recipeId, spiceName, spiceWeight) Values ($recipeId, $name, $weight)";
-
-            if (recipe.Ingredients.Any())
+            foreach (var ingredient in recipe.Ingredients)
             {
-                foreach (var ingredient in recipe.Ingredients)
-                {
-                    await SaveRecipeContent(parsedRecipeDbIndex, ingredient, ingredientsQuery);
-                }
-            }
-
-            if (recipe.Spices.Any())
-            {
-                foreach (var spice in recipe.Spices)
-                {
-                    await SaveRecipeContent(parsedRecipeDbIndex, spice, spicesQuery);
-                }
+                await SaveRecipeContent(recipeDbIndex.Value, ingredient, ingredientsQuery);
             }
         }
 
-        return await GetRecipeById(parsedRecipeDbIndex);
+        if (recipe.Spices.Any())
+        {
+            foreach (var spice in recipe.Spices)
+            {
+                await SaveRecipeContent(recipeDbIndex.Value, spice, spicesQuery);
+            }
+        }
+
+        recipe.Id = recipeDbIndex.Value;
+
+        return recipe;
     }
 
     public async Task<Recipe?> GetRecipeById(int id)
@@ -142,7 +141,7 @@ public class RecipeStoreRepository : IRecipeStoreRepository
             splitOn: "Name");
 
         var rawRecipeListed = rawRecipe.ToList();
-        
+
         if (rawRecipeListed.FirstOrDefault()?.Name is null)
         {
             return null;
