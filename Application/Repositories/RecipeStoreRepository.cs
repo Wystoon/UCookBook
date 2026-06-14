@@ -159,6 +159,30 @@ public class RecipeStoreRepository : IRecipeStoreRepository
         return result.FirstOrDefault();
     }
 
+    public async Task<IEnumerable<Recipe>> SearchPublicRecipes(string? search, string? requestedBy)
+    {
+        var filter = string.IsNullOrWhiteSpace(search)
+            ? "1 = 1"
+            : $"LOWER(r.recipeName) LIKE LOWER('%{search}%')";
+
+        var query = $@"
+            SELECT
+                r.recipeName as Name,
+                r.id as Id,
+                r.isPublic as IsPublic,
+                r.ownerEmail as OwnerEmail
+            FROM recipes r
+            WHERE {filter}
+            ORDER BY r.recipeName;
+        ";
+
+        var connection = _context.CreateConnection();
+        var recipes = await connection.QueryAsync<Recipe>(query);
+
+        _ = requestedBy;
+        return recipes;
+    }
+
     private async Task SaveRecipeContent(int recipeDbIndex, IRecipeContent recipeContent, string query)
     {
         var parameters = new DynamicParameters();

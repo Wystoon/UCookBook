@@ -28,6 +28,8 @@ public class Recipe
 
     public int Id { get; set; }
     public string? Name { get; set; }
+    public bool IsPublic { get; set; }
+    public string? OwnerEmail { get; set; }
     public List<Ingredient> Ingredients { get; set; } = new();
     public List<Spice> Spices { get; set; } = new();
 }

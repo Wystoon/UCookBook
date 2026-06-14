@@ -73,4 +73,17 @@ public class RecipeController : ControllerBase
         return NotFound(
             new ErrorResponse("NotFound", $"Recipe with name: \"{name}\" has not been found"));
     }
+
+    [HttpGet]
+    [Route("recipes/search")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [SwaggerOperation(Tags = new[] { "Recipe retrieving process" })]
+    public async Task<ActionResult<IEnumerable<Recipe>>> SearchPublicRecipes(
+        [FromQuery] string? query,
+        [FromQuery] string? requestedBy)
+    {
+        _logger.LogInformation("SearchPublicRecipes invoked for {RequestedBy} with {Query}", requestedBy, query);
+        var response = await _recipeStoreRepository.SearchPublicRecipes(query, requestedBy);
+        return Ok(response);
+    }
 }

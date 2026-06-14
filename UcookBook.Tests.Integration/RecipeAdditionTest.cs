@@ -93,6 +93,24 @@ public class RecipeAdditionTest
         responseObject?.Name.Should().Be(expectedRecipe.Name);
     }
 
+    [Fact]
+    public async Task Search_Public_Recipes()
+    {
+        var expectedRecipe = CreateTestRecipe();
+
+        _recipeStoreRepositoryMock.Setup(g => g.SearchPublicRecipes(
+                "cake",
+                "tester@example.com"))
+            .Returns(Task.FromResult<IEnumerable<Recipe>>(new[] { expectedRecipe })!);
+
+        var request =
+            new HttpRequestMessage(HttpMethod.Get, "v1/recipes/search?query=cake&requestedBy=tester@example.com");
+
+        var response = await _httpClient.SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
     private static Recipe CreateTestRecipe() =>
         new()
         {
